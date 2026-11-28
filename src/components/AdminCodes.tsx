@@ -2,7 +2,7 @@
 import './admin.css';
 import { useCallback, useEffect, useState } from 'react';
 
-type C = { id: string; code: string; role: string; pseudo: string | null; active: boolean; used_at: string | null; reserved_by: string | null; reserved_at: string | null; reserved_by_pseudo: string | null };
+type C = { id: string; code: string; role: string; pseudo: string | null; active: boolean; used_at: string | null; reserved_by: string | null; reserved_at: string | null; reserved_by_pseudo: string | null; reserved_by_me: boolean };
 const ROLES = [['admin', 'Admin'], ['participant', 'Participant'], ['voter', 'Votant'], ['jury', 'Jury']] as const;
 const FILTERS = [['all', 'Tous'], ['participant', 'Participants'], ['voter', 'Votants'], ['jury', 'Jurys'], ['admin', 'Admins']] as const;
 const LABEL: Record<string, string> = { admin: 'Admin', participant: 'Participant', voter: 'Votant', jury: 'Jury' };
@@ -176,7 +176,7 @@ export default function AdminCodes() {
               </div>
               <div className="who">{c.pseudo ? <b>{c.pseudo}</b> : used ? <b>{c.role === 'admin' ? 'Administration' : 'Connecté'}</b> : <em>En attente</em>}</div>
               {reserved && !used && <div className="who"><b>Réservé par : {c.reserved_by_pseudo || 'un administrateur'}</b>{c.reserved_at ? <span> · {new Date(c.reserved_at).toLocaleString('fr-FR')}</span> : null}</div>}
-              {reserved && !used && <button type="button" className="ghost" onClick={() => release(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Libérer ma réservation'}</button>}
+              {reserved && !used && c.reserved_by_me && <button type="button" className="ghost" onClick={() => release(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Libérer ma réservation'}</button>}
               {c.role !== 'admin' && <button type="button" className="ghost" onClick={() => toggle(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : c.active ? 'Désactiver' : 'Activer'}</button>}
               {c.used_at === null && !reserved && <button type="button" className="ghost delete-code" onClick={() => remove(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Supprimer'}</button>}
             </li>

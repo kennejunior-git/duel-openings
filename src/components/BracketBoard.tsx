@@ -64,14 +64,17 @@ function Match({ m, jury }: { m: M; jury: boolean }) {
 export default function BracketBoard() {
   const [d, setD] = useState<D | null>(null);
   const [err, setErr] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
+    setRefreshing(true);
     try {
       const r = await fetch('/api/bracket', { cache: 'no-store' });
       if (!r.ok) throw new Error();
       setD(await r.json()); setErr('');
     } catch { setErr('Impossible de charger le tableau.'); }
+    finally { setRefreshing(false); }
   }, []);
-  useEffect(() => { load(); const timer = setInterval(load, 20000); return () => clearInterval(timer); }, [load]);
+  useEffect(() => { load(); }, [load]);
   if (!d) return <p className={err ? 'err' : 'muted'}>{err || 'Chargement…'}</p>;
   if (!d.tournament) return <div className="empty-bracket"><b>Aucun tournoi disponible</b><p className="muted">Le tableau apparaîtra dès que le premier combat sera lancé.</p></div>;
 
@@ -96,6 +99,7 @@ export default function BracketBoard() {
       </section>
 
       {err && <p className="err" role="alert">{err}</p>}
+      <button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser le tableau'}</button>
 
       {done && d.champion && (
         <section className="champion-card">

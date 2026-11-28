@@ -2,7 +2,7 @@
 import './admin.css';
 import { useCallback, useEffect, useState } from 'react';
 
-type C = { id: string; code: string; role: string; pseudo: string | null; active: boolean; used_at: string | null };
+type C = { id: string; code: string; role: string; pseudo: string | null; active: boolean; used_at: string | null; reserved_by: string | null; reserved_at: string | null; reserved_by_pseudo: string | null; reserved_by_me: boolean };
 const ROLES = [['admin', 'Admin'], ['participant', 'Participant'], ['voter', 'Votant'], ['jury', 'Jury']] as const;
 const FILTERS = [['all', 'Tous'], ['participant', 'Participants'], ['voter', 'Votants'], ['jury', 'Jurys'], ['admin', 'Admins']] as const;
 const LABEL: Record<string, string> = { admin: 'Admin', participant: 'Participant', voter: 'Votant', jury: 'Jury' };
@@ -97,9 +97,43 @@ export default function AdminCodes() {
     } finally { setBusyCode(null); }
   }
 
-  async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); setMsg('Copié.'); }
-    catch { setMsg('Copie impossible : sélectionne le texte à la main.'); }
+  async function copy(c: C) {
+    if (!c.active || c.used_at || c.reserved_by) return;
+    setBusyCode(c.id);
+    setMsg('');
+    try {
+      const reserve = await fetch('/api/admin/codes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: c.id, action: 'reserve' })
+      });
+      const result = await reserve.json();
+      if (!reserve.ok) throw new Error(result.error || 'Ce code vient d’être réservé par un autre administrateur.');
+      await navigator.clipboard.writeText(c.code);
+      await load();
+      setMsg('Code réservé pour toi et copié. Les autres administrateurs ne peuvent plus le copier.');
+    } catch (e) {
+      await load();
+      setMsg(e instanceof Error ? e.message : 'Copie impossible. Le code reste réservé si la réservation a réussi.');
+    } finally { setBusyCode(null); }
+  }
+
+  async function release(c: C) {
+    setBusyCode(c.id);
+    setMsg('');
+    try {
+      const r = await fetch('/api/admin/codes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: c.id, action: 'release' })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Impossible de libérer ce code.');
+      await load();
+      setMsg('Réservation libérée. Le code est de nouveau disponible pour les administrateurs.');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Impossible de libérer ce code.');
+    } finally { setBusyCode(null); }
   }
 
   const shown = list.filter(c => filter === 'all' || c.role === filter);
@@ -121,25 +155,33 @@ export default function AdminCodes() {
       </div>
       {fresh.length > 0 && (
         <div className="fresh">
-          <p>{fresh.length} nouveaux codes</p>
+          <p>{fresh.length} nouveaux codes — copie-les individuellement dans la liste pour les réserver.</p>
           <pre>{fresh.join('\n')}</pre>
-          <button type="button" onClick={() => copy(fresh.join('\n'))}>Copier la liste</button>
         </div>
       )}
       {msg && <p className="msg" role="status">{msg}</p>}
       <button type="button" className="ghost" onClick={load} disabled={refreshing || busy} aria-label="Actualiser la liste des codes">{refreshing ? 'Actualisation…' : 'Actualiser la liste'}</button>
+      <p className="muted">Un code est réservé dès sa copie. Les autres administrateurs verront son indisponibilité après actualisation. Une réservation peut être libérée par l’administrateur qui l’a faite.</p>
       <div className="seg small" role="group" aria-label="Filtrer la liste">
         {FILTERS.map(([v, l]) => <button key={v} type="button" className={filter === v ? 'on' : ''} aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>)}
       </div>
       <ul className="codes">
-        {shown.map(c => (
-          <li key={c.id} className={c.active ? '' : 'off'}>
-            <div className="code-line"><code>{c.code}</code><span className={`chip ${c.role}`}>{LABEL[c.role]}</span><button type="button" className="ghost copy-code" onClick={() => copy(c.code)}>Copier</button></div>
-            <div className="who">{c.pseudo ? <b>{c.pseudo}</b> : c.used_at ? <b>{c.role === 'admin' ? 'Administration' : 'Connecté'}</b> : <em>En attente</em>}</div>
-            {c.role !== 'admin' && <button type="button" className="ghost" onClick={() => toggle(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : c.active ? 'Désactiver' : 'Activer'}</button>}
-            {c.used_at === null && <button type="button" className="ghost delete-code" onClick={() => remove(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Supprimer'}</button>}
-          </li>
-        ))}
+        {shown.map(c => {
+          const reserved = !!c.reserved_by;
+          const used = !!c.used_at;
+          return (
+            <li key={c.id} className={c.active ? '' : 'off'}>
+              <div className="code-line"><code>{c.code}</code><span className={`chip ${c.role}`}>{LABEL[c.role]}</span>
+                <button type="button" className="ghost copy-code" onClick={() => copy(c)} disabled={busyCode === c.id || !c.active || used || reserved}>{busyCode === c.id ? '…' : used ? 'Utilisé' : reserved ? 'Réservé' : 'Copier'}</button>
+              </div>
+              <div className="who">{c.pseudo ? <b>{c.pseudo}</b> : used ? <b>{c.role === 'admin' ? 'Administration' : 'Connecté'}</b> : <em>En attente</em>}</div>
+              {reserved && !used && <div className="who"><b>Réservé par : {c.reserved_by_pseudo || 'un administrateur'}</b>{c.reserved_at ? <span> · {new Date(c.reserved_at).toLocaleString('fr-FR')}</span> : null}</div>}
+              {reserved && !used && c.reserved_by_me && <button type="button" className="ghost" onClick={() => release(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Libérer ma réservation'}</button>}
+              {c.role !== 'admin' && <button type="button" className="ghost" onClick={() => toggle(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : c.active ? 'Désactiver' : 'Activer'}</button>}
+              {c.used_at === null && !reserved && <button type="button" className="ghost delete-code" onClick={() => remove(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Supprimer'}</button>}
+            </li>
+          );
+        })}
       </ul>
       {shown.length === 0 && <p className="muted">Aucun code pour l'instant.</p>}
     </section>

@@ -54,9 +54,25 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const id = await adminId();
   if (!id) return Response.json({}, { status: 403 });
-  const { id: codeId, active } = await req.json();
-  await rpc('app_toggle_code', { p_admin_id: id, p_id: codeId, p_active: !!active });
-  return Response.json({ ok: true });
+  const { id: codeId, active, action } = await req.json();
+  try {
+    if (action === 'reserve') {
+      await rpc('app_reserve_code', { p_admin_id: id, p_id: codeId });
+      return Response.json({ ok: true });
+    }
+    if (action === 'release') {
+      await rpc('app_release_code', { p_admin_id: id, p_id: codeId });
+      return Response.json({ ok: true });
+    }
+    await rpc('app_toggle_code', { p_admin_id: id, p_id: codeId, p_active: !!active });
+    return Response.json({ ok: true });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : '';
+    if (message.includes('déjà réservé') || message.includes('réservations')) {
+      return Response.json({ error: 'Ce code est déjà réservé, utilisé ou indisponible. Actualise la liste.' }, { status: 409 });
+    }
+    return Response.json({ error: 'Action refusée.' }, { status: 400 });
+  }
 }
 
 export async function DELETE(req: Request) {

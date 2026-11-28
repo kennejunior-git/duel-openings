@@ -19,14 +19,7 @@ export default function AdminOpeningProgress() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Connexion impossible.'); }
     finally { setBusy(false); }
   }, []);
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(load, 10000);
-    const refreshOnFocus = () => { if (document.visibilityState === 'visible') load(); };
-    window.addEventListener('focus', refreshOnFocus);
-    document.addEventListener('visibilitychange', refreshOnFocus);
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', refreshOnFocus); document.removeEventListener('visibilitychange', refreshOnFocus); };
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
   const shown = useMemo(() => (data?.participants || []).filter(p => filter === 'all' || (filter === 'none' ? p.openings_count === 0 : filter === 'one' ? p.openings_count === 1 : filter === 'two' ? p.openings_count === 2 : p.openings_count === 3)), [data, filter]);
   const totals = useMemo(() => [0,1,2,3].map(n => (data?.participants || []).filter(p => p.openings_count === n).length), [data]);
   return <section className="adm">
@@ -39,7 +32,7 @@ export default function AdminOpeningProgress() {
     </div>}
     {data && <div style={{border:'1px solid var(--line,#333)',borderRadius:12,padding:12,marginBottom:16}}>
       <h3 style={{margin:'0 0 10px'}}>Suivi des votes du jury {data.jury_round ? `— Tour ${data.jury_round}` : ""}</h3>
-      <p className="muted" style={{margin:'0 0 10px',fontSize:13}}>La liste est réinitialisée automatiquement au début d’un nouveau tour. Actualisation automatique toutes les 10 secondes.</p>
+      <p className="muted" style={{margin:'0 0 10px',fontSize:13}}>La liste est réinitialisée au début d’un nouveau tour. Utilise « Actualiser la liste » pour charger les dernières données.</p>
       {data.jury_members.filter(j => !j.has_voted).length === 0
         ? <p style={{margin:0}}>✓ Tous les membres du jury ont déjà voté.</p>
         : <ul style={{margin:0,paddingLeft:20}}>{data.jury_members.filter(j => !j.has_voted).map(j => <li key={j.pseudo} style={{padding:'4px 0',fontWeight:600}}>{j.pseudo} <span style={{color:'#f59e0b',fontWeight:400,fontSize:12}}>— N’a pas encore voté</span></li>)}</ul>}

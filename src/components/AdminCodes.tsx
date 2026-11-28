@@ -110,11 +110,11 @@ export default function AdminCodes() {
       const result = await reserve.json();
       if (!reserve.ok) throw new Error(result.error || 'Ce code vient d’être réservé par un autre administrateur.');
       await navigator.clipboard.writeText(c.code);
+      await load();
       setMsg('Code réservé pour toi et copié. Les autres administrateurs ne peuvent plus le copier.');
-      await load();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Copie impossible. Le code reste réservé si la réservation a réussi.');
       await load();
+      setMsg(e instanceof Error ? e.message : 'Copie impossible. Le code reste réservé si la réservation a réussi.');
     } finally { setBusyCode(null); }
   }
 
@@ -129,8 +129,8 @@ export default function AdminCodes() {
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Impossible de libérer ce code.');
-      setMsg('Réservation libérée. Le code est de nouveau disponible pour les administrateurs.');
       await load();
+      setMsg('Réservation libérée. Le code est de nouveau disponible pour les administrateurs.');
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Impossible de libérer ce code.');
     } finally { setBusyCode(null); }

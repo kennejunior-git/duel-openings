@@ -76,7 +76,7 @@ export default function BracketBoard() {
   }, []);
   useEffect(() => { load(); }, [load]);
   if (!d) return <p className={err ? 'err' : 'muted'}>{err || 'Chargement…'}</p>;
-  if (!d.tournament) return <div className="empty-bracket"><b>Aucun tournoi disponible</b><p className="muted">Le tableau apparaîtra dès que le premier combat sera lancé.</p></div>;
+  if (!d.tournament) return <div className="empty-bracket"><b>Aucun tournoi disponible</b><p className="muted">Le tableau apparaîtra dès que le premier combat sera lancé.</p><button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser le tableau'}</button></div>;
 
   const done = d.tournament.status === 'done';
   const rounds = d.rounds ?? [];

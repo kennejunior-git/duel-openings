@@ -7,7 +7,9 @@ export default function Leaderboard() {
   const [rows, setRows] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
+    setRefreshing(true);
     try {
       const r = await fetch('/api/leaderboard', { cache: 'no-store' });
       if (!r.ok) throw new Error('Classement indisponible pour le moment.');
@@ -16,16 +18,17 @@ export default function Leaderboard() {
       setError('');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Impossible de charger le classement.');
-    } finally { setLoading(false); }
+    } finally { setLoading(false); setRefreshing(false); }
   }, []);
-  useEffect(() => { load(); const timer = setInterval(load, 30000); return () => clearInterval(timer); }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   return (
     <section className="leaderboard" aria-labelledby="leaderboard-title">
       <header className="leaderboard-head">
         <div><span className="eyebrow">PALMARÈS GLOBAL</span><h2 id="leaderboard-title">Classement des champions</h2></div>
-        <span className="leaderboard-live">Mis à jour automatiquement</span>
+        <span className="leaderboard-live">Actualisation manuelle</span>
       </header>
+      <button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser le classement'}</button>
       {loading && <p className="muted">Chargement du classement…</p>}
       {!loading && error && <div className="leaderboard-empty" role="alert"><p>{error}</p><button type="button" className="ghost" onClick={load}>Réessayer</button></div>}
       {!loading && !error && rows.length === 0 && (

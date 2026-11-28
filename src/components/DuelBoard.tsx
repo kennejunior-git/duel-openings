@@ -34,11 +34,14 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<{ matchId: string; entryId: string } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
+    setRefreshing(true);
     try { const r = await fetch('/api/duel', { cache: 'no-store' }); if (!r.ok) throw new Error(); setD(await r.json()); setErr(''); }
     catch { setErr('Impossible de charger les combats.'); }
+    finally { setRefreshing(false); }
   }, []);
-  useEffect(() => { load(); const timer = setInterval(load, 12000); return () => clearInterval(timer); }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   async function post(url: string, body: object, success: string) {
     setBusy(true); setErr(''); setNotice('');
@@ -62,11 +65,11 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
   async function like(entry: string) { await post('/api/like', { entry_id: entry }, 'Like mis à jour.'); }
 
   if (!d) return <p className={err ? 'err' : 'muted'}>{err || 'Chargement…'}</p>;
-  if (!d.tournament) return <div className="duel-empty"><span>⚔️</span><b>Aucun tournoi en cours</b><p>Les combats apparaîtront ici dès le lancement du tournoi.</p></div>;
-  if (d.matches.length === 0) return <div className="duel-empty"><span>🎧</span><b>{d.tournament.name}</b><p>Aucun combat pour le moment. L'administrateur lancera le prochain tour.</p></div>;
+  if (!d.tournament) return <div className="duel-empty"><span>⚔️</span><b>Aucun tournoi en cours</b><p>Les combats apparaîtront ici dès le lancement du tournoi.</p><button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser'}</button></div>;
+  if (d.matches.length === 0) return <div className="duel-empty"><span>🎧</span><b>{d.tournament.name}</b><p>Aucun combat pour le moment. L'administrateur lancera le prochain tour.</p><button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser'}</button></div>;
   return (
     <div className="board">
-      <header className="duel-overview"><span className="eyebrow">ARÈNE MUSICALE</span><h2>{d.tournament.name}</h2><p>Tour {d.matches[0].round} · {d.matches.length} combat{d.matches.length > 1 ? 's' : ''}</p></header>
+      <header className="duel-overview"><span className="eyebrow">ARÈNE MUSICALE</span><h2>{d.tournament.name}</h2><p>Tour {d.matches[0].round} · {d.matches.length} combat{d.matches.length > 1 ? 's' : ''}</p><button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser les combats'}</button></header>
       {err && <p className="err" role="alert">{err}</p>}
       {notice && <p className="duel-notice" role="status">{notice}</p>}
       {d.matches.map(m => {

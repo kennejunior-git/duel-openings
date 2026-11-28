@@ -16,14 +16,22 @@ export default function AdminCodes() {
   const [filter, setFilter] = useState('all');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [busyCode, setBusyCode] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setRefreshing(true);
     try {
       const r = await fetch('/api/admin/codes', { cache: 'no-store' });
-      if (r.ok) setList(await r.json());
-      else setMsg('Impossible de charger les codes.');
-    } catch { setMsg('Connexion impossible.'); }
+      if (!r.ok) throw new Error('Impossible de charger les codes.');
+      const data: C[] = await r.json();
+      setList(Array.isArray(data) ? data : []);
+      setMsg('');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Connexion impossible.');
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -119,6 +127,7 @@ export default function AdminCodes() {
         </div>
       )}
       {msg && <p className="msg" role="status">{msg}</p>}
+      <button type="button" className="ghost" onClick={load} disabled={refreshing || busy} aria-label="Actualiser la liste des codes">{refreshing ? 'Actualisation…' : 'Actualiser la liste'}</button>
       <div className="seg small" role="group" aria-label="Filtrer la liste">
         {FILTERS.map(([v, l]) => <button key={v} type="button" className={filter === v ? 'on' : ''} aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>)}
       </div>

@@ -39,30 +39,24 @@ export function pairQualificationRound(players: QualificationPlayer[]): Qualific
   }
   const ids = new Set(players.map((p) => p.id));
   if (ids.size !== players.length) throw new Error('Identifiants de participants en double.');
-  const ordered = [...players].sort((a, b) => b.points - a.points || a.id.localeCompare(b.id));
-  const memo = new Map<string, { cost: number; pairs: QualificationPair[] }>();
-  const solve = (remaining: QualificationPlayer[]): { cost: number; pairs: QualificationPair[] } => {
-    if (remaining.length === 0) return { cost: 0, pairs: [] };
-    const key = remaining.map((p) => p.id).sort().join('|');
-    const cached = memo.get(key);
-    if (cached) return cached;
-    const first = remaining[0];
-    let best: { cost: number; pairs: QualificationPair[] } | null = null;
-    for (let i = 1; i < remaining.length; i++) {
-      const opponent = remaining[i];
-      const rest = remaining.filter((_, index) => index !== 0 && index !== i);
-      const tail = solve(rest);
-      const candidate = {
-        cost: pairCost(first, opponent) + tail.cost,
-        pairs: [[first.id, opponent.id] as QualificationPair, ...tail.pairs],
-      };
-      if (!best || candidate.cost < best.cost) best = candidate;
+  const remaining = [...players].sort((a, b) => b.points - a.points || a.id.localeCompare(b.id));
+  const pairs: QualificationPair[] = [];
+  while (remaining.length > 0) {
+    const first = remaining.shift()!;
+    let bestIndex = -1;
+    let bestCost = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < remaining.length; i++) {
+      const cost = pairCost(first, remaining[i]);
+      if (cost < bestCost) {
+        bestCost = cost;
+        bestIndex = i;
+      }
     }
-    if (!best) throw new Error('Impossible de créer les duels de qualification.');
-    memo.set(key, best);
-    return best;
-  };
-  return solve(ordered).pairs;
+    if (bestIndex < 0) throw new Error('Impossible de créer les duels de qualification.');
+    const [opponent] = remaining.splice(bestIndex, 1);
+    pairs.push([first.id, opponent.id]);
+  }
+  return pairs;
 }
 
 export function rankQualificationPlayers<T extends {

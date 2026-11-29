@@ -174,7 +174,7 @@ export default function AdminCodes() {
               <div className="code-line"><code>{c.code}</code><span className={`chip ${c.role}`}>{LABEL[c.role]}</span>
                 <button type="button" className="ghost copy-code" onClick={() => copy(c)} disabled={busyCode === c.id || !c.active || used || reserved}>{busyCode === c.id ? '…' : used ? 'Utilisé' : reserved ? 'Réservé' : 'Copier'}</button>
               </div>
-              <div className="who">{c.pseudo ? <b>{c.pseudo}</b> : used ? <b>{c.role === 'admin' ? 'Administration' : 'Connecté'}</b> : <em>En attente</em>}</div>
+              <div className="who">{c.pseudo ? <b>{c.pseudo}</b> : used ? <b>Pseudo à définir</b> : <em>En attente</em>}</div>
               {reserved && !used && <div className="who"><b>Réservé par : {c.reserved_by_pseudo || 'un administrateur'}</b>{c.reserved_at ? <span> · {new Date(c.reserved_at).toLocaleString('fr-FR')}</span> : null}</div>}
               {reserved && !used && c.reserved_by_me && <button type="button" className="ghost" onClick={() => release(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : 'Libérer ma réservation'}</button>}
               {c.role !== 'admin' && <button type="button" className="ghost" onClick={() => toggle(c)} disabled={busyCode === c.id}>{busyCode === c.id ? '…' : c.active ? 'Désactiver' : 'Activer'}</button>}

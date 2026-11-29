@@ -24,9 +24,8 @@ function pairCost(a: QualificationPlayer, b: QualificationPlayer): number {
   const rematch = a.opponents.includes(b.id) || b.opponents.includes(a.id);
   const sameResultGroup = a.lastResult === b.lastResult;
   const scoreGap = Math.abs(a.points - b.points);
-  // A rematch is forbidden whenever a complete rematch-free matching exists.
-  // Result groups are preferred, but score proximity takes precedence when a
-  // win/loss group has an odd size.
+  // A large penalty discourages rematches; the round builder still needs a
+  // global validation step before it can guarantee that none is repeated.
   return (rematch ? 1_000_000 : 0) + (sameResultGroup ? 0 : 10_000) + scoreGap * 100 + (a.id < b.id ? 0 : 1);
 }
 

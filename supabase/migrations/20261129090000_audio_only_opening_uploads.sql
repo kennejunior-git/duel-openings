@@ -22,7 +22,7 @@ begin
   order by created_at desc
   limit 1;
 
-  if t.id is null or p_ext not in ('mp3', 'aac', 'ogg') then
+  if t.id is null or p_ext is null or p_ext not in ('mp3', 'aac', 'ogg') then
     raise exception 'Envoi fermé ou format audio invalide';
   end if;
 

@@ -48,7 +48,7 @@ export default function AdminRounds() {
           <div className="seg" role="group" aria-label="Durée du vote en minutes">
             {[5, 15, 30, 60].map(m => <button key={m} type="button" className={minutes === m ? 'on' : ''} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>{m} min</button>)}
           </div>
-          <button type="button" disabled={busy} onClick={() => go({ action: 'start', minutes }, j => j.finished ? 'Tournoi terminé automatiquement après les forfaits.' : `Tour ${j.round} lancé : ${j.matches} combats.`)}>{busy ? '…' : `Lancer le tour ${i.next_round}`}</button>
+          <button type="button" disabled={busy || !isPowerOfTwo(i.participants ?? 0) || (i.ready_participants ?? 0) < (i.participants ?? 0) || (!!i.tournament?.jury_enabled && ((i.jurors ?? 0) < 1 || (i.jurors ?? 0) % 2 === 0))} onClick={() => go({ action: 'start', minutes }, j => j.finished ? 'Tournoi terminé automatiquement après les forfaits.' : `Tour ${j.round} lancé : ${j.matches} combats.`)}>{busy ? '…' : `Lancer le tour ${i.next_round}`}</button>
           <p className="muted small">Chaque participant doit envoyer au moins un opening. Si un participant n’a pas envoyé l’opening correspondant au duel, son adversaire gagne automatiquement par forfait. Le tableau doit compter une puissance de 2 de participants (2, 4, 8, 16, 32, 64, 128, 256…) et, si le jury est activé, il doit compter un nombre impair de membres inscrits.</p>
         </div>
       )}

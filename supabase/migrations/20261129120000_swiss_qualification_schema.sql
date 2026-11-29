@@ -6,7 +6,7 @@ alter table public.matches add constraint matches_phase_check
 
 alter table public.matches drop constraint if exists matches_round_check;
 alter table public.matches add constraint matches_round_check
-  check (round between 1 and 12);
+  check (round between 1 and 512);
 
 create table if not exists public.tournament_qualification (
   tournament_id uuid primary key references public.tournaments(id) on delete cascade,

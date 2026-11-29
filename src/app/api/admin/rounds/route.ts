@@ -20,6 +20,16 @@ export async function POST(req: Request) {
     if (b.action === 'start') return Response.json({ ok: true, ...(await rpc<any>('app_admin_start_round', { p_admin_id: id, p_minutes: Number(b.minutes) || 15 })) });
     if (b.action === 'close') return Response.json({ ok: true, ...(await rpc<any>('app_admin_close_round', { p_admin_id: id })) });
     if (b.action === 'reset') return Response.json({ ok: true, ...(await rpc<any>('app_admin_reset_rounds', { p_admin_id: id })) });
-  } catch { return Response.json({ error: b.action === 'start' ? "Lancement bloqué : chaque participant doit avoir envoyé au moins un opening, le tableau doit compter une puissance de 2 de participants (2, 4, 8, 16, 32, 64, 128 ou 256) et, si le jury est activé, celui-ci doit compter un nombre impair de membres inscrits. Un participant sans l'opening du duel perdra automatiquement par forfait." : b.action === 'close' ? "Clôture bloquée : attends la fin du temps, vérifie que chaque juré a voté dans chaque combat et que le jury a départagé toutes les égalités." : 'Action impossible. Vérifie le tournoi.' }, { status: 400 }); }
+  } catch (e) {
+    const detail = databaseError(e);
+    console.error('Gestion des combats impossible:', e);
+    return Response.json({
+      error: detail || (b.action === 'start'
+        ? 'Impossible de lancer ce tour. Vérifie le nombre de participants, les openings requis et la configuration du jury.'
+        : b.action === 'close'
+          ? 'Impossible de clôturer ce tour. Vérifie la fin du temps de vote et les votes du jury.'
+          : 'Impossible de réinitialiser les combats.')
+    }, { status: 400 });
+  }
   return Response.json({ error: 'Action inconnue.' }, { status: 400 });
 }

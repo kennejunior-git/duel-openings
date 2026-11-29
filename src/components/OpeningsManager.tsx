@@ -5,8 +5,8 @@ import { ArrowUp, ArrowDown } from 'lucide-react';
 type E = { id: string; position: number; title: string; audio_key: string; duration_sec: number; size_bytes: number };
 type D = { tournament: { id: string; name: string; status: string } | null; entries: E[]; publicBase: string };
 const MAX_BYTES = 3_500_000, MAX_SEC = 150;
-const MIME: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg' };
-const BY_TYPE: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg' };
+const MIME: Record<string, string> = { mp3: 'audio/mpeg', aac: 'audio/aac', ogg: 'audio/ogg' };
+const EXT_BY_MIME: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/aac': 'aac', 'audio/x-aac': 'aac', 'audio/ogg': 'ogg' };
 const ROUND = ['Combat 1', 'Combat 2', 'Combat 3'];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const mo = (b: number) => (b / 1e6).toFixed(1).replace('.', ',') + ' Mo';
@@ -37,8 +37,14 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
     if (title.trim().length < 2) return setErr("Écris le titre (anime et nom de l'opening).");
     if (!file) return setErr('Choisis un fichier audio.');
     const name = file.name.toLowerCase();
-    const ext = BY_TYPE[file.type] ?? ['mp3', 'm4a', 'aac', 'ogg'].find(x => name.endsWith('.' + x));
-    if (!ext) return setErr('Format accepté : MP3, M4A, AAC ou OGG.');
+    const ext = name.split('.').pop() || '';
+    const mime = file.type.toLowerCase();
+    if (name.endsWith('.mp4') || name.endsWith('.m4v') || mime === 'video/mp4' || mime.startsWith('video/') || mime === 'audio/mp4') {
+      return setErr('Les vidéos MP4 et les fichiers vidéo sont interdits. Seuls les audios MP3, AAC ou OGG sont acceptés.');
+    }
+    if (!Object.prototype.hasOwnProperty.call(MIME, ext) || (mime && EXT_BY_MIME[mime] !== ext)) {
+      return setErr('Format refusé. Seuls les fichiers audio MP3, AAC ou OGG sont acceptés.');
+    }
     if (file.size > MAX_BYTES) return setErr(`Fichier trop lourd (${mo(file.size)}). Maximum ${mo(MAX_BYTES)}.`);
     setBusy(true);
     try {
@@ -72,8 +78,8 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
       {showForm && (
         <div className="slot-form">
           <input type="text" value={title} maxLength={80} onChange={e => setTitle(e.target.value)} placeholder="Titre (ex. Anime – nom de l'opening)" />
-          <input type="file" accept="audio/*" onChange={e => setFile(e.target.files?.[0] ?? null)} />
-          <p className="muted small">MP3, M4A, AAC ou OGG, 2:30 et 3,5 Mo maximum.</p>
+          <input type="file" accept=".mp3,.aac,.ogg,audio/mpeg,audio/aac,audio/ogg" onChange={e => setFile(e.target.files?.[0] ?? null)} />
+          <p className="muted small">Audio uniquement : MP3, AAC ou OGG. MP4/vidéo interdit. 2:30 et 3,5 Mo maximum.</p>
           <div className="acts"><button type="button" onClick={send} disabled={busy}>{busy ? 'Envoi…' : entry ? 'Remplacer' : 'Envoyer'}</button>{editing && <button type="button" className="ghost" onClick={() => setEditing(false)} disabled={busy}>Annuler</button>}</div>
         </div>
       )}

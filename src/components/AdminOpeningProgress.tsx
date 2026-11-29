@@ -27,7 +27,7 @@ export default function AdminOpeningProgress() {
     {data?.tournament && <p className="muted">Tournoi : <b>{data.tournament}</b></p>}
     {!data?.tournament && data && <p className="muted">Aucun tournoi en préparation ou en cours.</p>}
     {data && <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(105px,1fr))',gap:8,marginBottom:14}}>
-      <div style={{border:'1px solid var(--line,#333)',borderRadius:10,padding:10}}><div className="muted" style={{fontSize:12}}>Jury ayant voté {data.jury_round ? `— Tour ${data.jury_round}` : ""}</div><b style={{fontSize:24}}>{data.jury_voted}/{data.jury_total}</b><div className="muted" style={{fontSize:11}}>Membres distincts du tour actuel</div></div>
+      <div style={{border:'1px solid var(--line,#333)',borderRadius:10,padding:10}}><div className="muted" style={{fontSize:12}}>Jury ayant voté {data.jury_round ? `— Tour ${data.jury_round}` : ""}</div><b style={{fontSize:24}}>{data.jury_voted}/{data.jury_total}</b><div className="muted" style={{fontSize:11}}>Jurés ayant voté dans chaque combat du tour</div></div>
       {['Aucun','1 opening','2 openings','3 openings'].map((label,n)=><div key={label} style={{border:'1px solid var(--line,#333)',borderRadius:10,padding:10}}><div className="muted" style={{fontSize:12}}>{label}</div><b style={{fontSize:24}}>{totals[n]}</b></div>)}
     </div>}
     {data && <div style={{border:'1px solid var(--line,#333)',borderRadius:12,padding:12,marginBottom:16}}>
@@ -35,10 +35,10 @@ export default function AdminOpeningProgress() {
       <p className="muted" style={{margin:'0 0 10px',fontSize:13}}>La liste est réinitialisée au début d’un nouveau tour. Utilise « Actualiser la liste » pour charger les dernières données.</p>
       {data.jury_members.filter(j => !j.has_voted).length === 0
         ? <p style={{margin:0}}>✓ Tous les membres du jury ont déjà voté.</p>
-        : <ul style={{margin:0,paddingLeft:20}}>{data.jury_members.filter(j => !j.has_voted).map(j => <li key={j.pseudo} style={{padding:'4px 0',fontWeight:600}}>{j.pseudo} <span style={{color:'#f59e0b',fontWeight:400,fontSize:12}}>— N’a pas encore voté</span></li>)}</ul>}
+        : <ul style={{margin:0,paddingLeft:20}}>{data.jury_members.filter(j => !j.has_voted).map((j, i) => <li key={`${j.pseudo ?? 'jury'}-${i}`} style={{padding:'4px 0',fontWeight:600}}>{j.pseudo} <span style={{color:'#f59e0b',fontWeight:400,fontSize:12}}>— N’a pas encore voté</span></li>)}</ul>}
       <details style={{marginTop:10}}>
         <summary style={{cursor:'pointer'}}>Voir tous les membres du jury ({data.jury_total})</summary>
-        <ul style={{margin:'8px 0 0',paddingLeft:20}}>{data.jury_members.map(j => <li key={j.pseudo} style={{padding:'3px 0'}}>{j.pseudo} — {j.has_voted ? 'A voté' : 'En attente'}</li>)}</ul>
+        <ul style={{margin:'8px 0 0',paddingLeft:20}}>{data.jury_members.map((j, i) => <li key={`${j.pseudo ?? 'jury'}-${i}`} style={{padding:'3px 0'}}>{j.pseudo} — {j.has_voted ? 'A voté' : 'En attente'}</li>)}</ul>
       </details>
     </div>}
     <div className="seg small" role="group" aria-label="Filtrer les participants">
@@ -48,7 +48,7 @@ export default function AdminOpeningProgress() {
     {data && <div style={{overflowX:'auto'}}>
       <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
         <thead><tr><th style={{textAlign:'left',padding:'9px 6px'}}>Participant</th><th style={{padding:6}}>Nombre</th><th style={{padding:6}}>OP 1</th><th style={{padding:6}}>OP 2</th><th style={{padding:6}}>OP 3</th></tr></thead>
-        <tbody>{shown.map(p=><tr key={p.pseudo} style={{borderTop:'1px solid var(--line,#333)'}}>
+        <tbody>{shown.map((p,i)=><tr key={`${p.pseudo ?? 'participant'}-${i}`} style={{borderTop:'1px solid var(--line,#333)'}}>
           <td style={{padding:'10px 6px',fontWeight:600}}>{p.pseudo}</td>
           <td style={{padding:6,textAlign:'center',fontWeight:700}}>{p.openings_count}/3</td>
           {[p.opening_1,p.opening_2,p.opening_3].map((ok,i)=><td key={i} style={{padding:6,textAlign:'center'}}><span aria-label={ok?'Envoyé':'Manquant'}>{ok?'✓':'—'}</span></td>)}

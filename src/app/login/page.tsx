@@ -14,12 +14,12 @@ export default function Login() {
   return (
     <section className="page login">
       <h1>Duel d'openings</h1>
-      <p className="muted">Entre le code que l'administrateur t'a envoyé. C'est le même à chaque connexion.</p>
+      <p className="muted">Entre le code envoyé par l’administrateur. À la première connexion, choisis aussi le pseudo qui sera affiché sur la plateforme.</p>
       <form onSubmit={go}>
         <input value={code} onChange={e => setCode(e.target.value)} placeholder="ABCD-EFGH" autoCapitalize="characters" autoComplete="off" disabled={needPseudo} />
-        {needPseudo && <input value={pseudo} onChange={e => setPseudo(e.target.value)} placeholder="Choisis ton pseudo" maxLength={24} autoFocus />}
+        {needPseudo && <input value={pseudo} onChange={e => setPseudo(e.target.value)} placeholder="Choisis ton pseudo (24 caractères max)" maxLength={24} autoFocus />}
         {err && <p className="err" role="alert">{err}</p>}
-        <button disabled={busy || !code}>{needPseudo ? 'Créer mon accès' : 'Entrer'}</button>
+        <button disabled={busy || !code}>{needPseudo ? 'Enregistrer mon pseudo et entrer' : 'Entrer'}</button>
       </form>
     </section>
   );

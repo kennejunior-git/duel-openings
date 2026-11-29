@@ -9,7 +9,7 @@ type R = { round: number; matches: M[] };
 type P = { pseudo: string; title: string };
 type D = { tournament: { name: string; status: string; jury_enabled?: boolean } | null; champion?: P | null; finalist?: P | null; rounds?: R[] };
 
-const HOW: Record<string, string> = { votes: 'Décision aux votes', jury: 'Départagé par le jury', pondere: 'Score public + jury', tirage: 'Décision par tirage au sort' };
+const HOW: Record<string, string> = { votes: 'Décision aux votes', jury: 'Départagé par le jury', pondere: 'Score public + jury', tirage: 'Décision par tirage au sort', forfait: 'Victoire par forfait' };
 
 function Row({ s, letter, total, jury }: { s: NonNullable<Slot>; letter: 'A' | 'B'; total: number; jury: boolean }) {
   const weighted = jury && s.score != null;

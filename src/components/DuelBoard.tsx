@@ -100,10 +100,10 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
               <div className="jury-tiebreak">
                 <div><span className="eyebrow">DÉPARTAGE DU JURY</span><p className="note">Le score est à égalité. Choisis le gagnant pour départager ce combat.</p></div>
                 <div className="sides">
-                  <button type="button" className={m.my_tiebreak === m.slot_1.entry_id ? 'on' : ''} disabled={busy} aria-pressed={m.my_tiebreak === m.slot_1.entry_id} onClick={() => juryTiebreak(m, m.slot_1.entry_id)}>{m.my_tiebreak === m.slot_1.entry_id ? 'Ton choix A ✓' : 'Choisir A'}</button>
-                  <button type="button" className={m.my_tiebreak === m.slot_2.entry_id ? 'on' : ''} disabled={busy} aria-pressed={m.my_tiebreak === m.slot_2.entry_id} onClick={() => juryTiebreak(m, m.slot_2.entry_id)}>{m.my_tiebreak === m.slot_2.entry_id ? 'Ton choix B ✓' : 'Choisir B'}</button>
+                  <button type="button" className={m.my_tiebreak === m.slot_1.entry_id ? 'on' : ''} disabled={busy || !!m.my_tiebreak} aria-pressed={m.my_tiebreak === m.slot_1.entry_id} onClick={() => juryTiebreak(m, m.slot_1.entry_id)}>{m.my_tiebreak === m.slot_1.entry_id ? 'Ton choix A ✓' : 'Choisir A'}</button>
+                  <button type="button" className={m.my_tiebreak === m.slot_2.entry_id ? 'on' : ''} disabled={busy || !!m.my_tiebreak} aria-pressed={m.my_tiebreak === m.slot_2.entry_id} onClick={() => juryTiebreak(m, m.slot_2.entry_id)}>{m.my_tiebreak === m.slot_2.entry_id ? 'Ton choix B ✓' : 'Choisir B'}</button>
                 </div>
-                <p className="note">Tu peux modifier ton choix tant que le combat n'est pas clôturé.</p>
+                <p className="note">Ton vote de départage est définitif et ne peut pas être modifié.</p>
               </div>
             )}
           </section>

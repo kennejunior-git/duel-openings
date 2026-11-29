@@ -13,7 +13,10 @@ export function qualificationCutoff(participantCount: number): number {
   if (!Number.isInteger(participantCount) || participantCount < 2 || participantCount % 2 !== 0) {
     throw new Error('Le nombre de participants doit être pair et supérieur ou égal à 2.');
   }
-  if (participantCount < 4) return participantCount;
+  // Two players go straight to the final; four players produce a two-player
+  // knockout after qualification. For larger fields, keep the largest power
+  // of two that does not exceed half the starting field.
+  if (participantCount === 2) return 2;
   return POWER_OF_TWO(Math.floor(participantCount / 2));
 }
 

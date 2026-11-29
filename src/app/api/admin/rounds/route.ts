@@ -1,6 +1,14 @@
 import { rpc } from '@/lib/db';
 import { getSession } from '@/lib/session';
 async function adminId() { const s = await getSession(); return s?.role === 'admin' ? s.id : null; }
+function databaseError(e: unknown) {
+  const message = e instanceof Error ? e.message : '';
+  const start = message.indexOf('{');
+  if (start >= 0) {
+    try { const parsed = JSON.parse(message.slice(start)); if (typeof parsed.message === 'string') return parsed.message; } catch {}
+  }
+  return '';
+}
 export async function GET() {
   const id = await adminId(); if (!id) return Response.json({}, { status: 403 });
   return Response.json(await rpc('app_admin_round_info', { p_admin_id: id }));

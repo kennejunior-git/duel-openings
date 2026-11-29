@@ -32,6 +32,18 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  function chooseFile(selected?: File) {
+    setErr('');
+    if (!selected) { setFile(null); return; }
+    const ext = selected.name.toLowerCase().split('.').pop() || '';
+    const mime = selected.type.toLowerCase();
+    if (mime.startsWith('image/') || mime.startsWith('video/') || (!Object.prototype.hasOwnProperty.call(MIME, ext)) || (mime && EXT_BY_MIME[mime] !== ext)) {
+      setFile(null);
+      setErr('Fichier refusé. Tu peux envoyer uniquement un audio MP3, AAC ou OGG, pas une image ni une vidéo.');
+      return;
+    }
+    setFile(selected);
+  }
   async function send() {
     setErr('');
     if (title.trim().length < 2) return setErr("Écris le titre (anime et nom de l'opening).");
@@ -39,8 +51,8 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
     const name = file.name.toLowerCase();
     const ext = name.split('.').pop() || '';
     const mime = file.type.toLowerCase();
-    if (name.endsWith('.mp4') || name.endsWith('.m4v') || mime === 'video/mp4' || mime.startsWith('video/') || mime === 'audio/mp4') {
-      return setErr('Les vidéos MP4 et les fichiers vidéo sont interdits. Seuls les audios MP3, AAC ou OGG sont acceptés.');
+    if (name.endsWith('.mp4') || name.endsWith('.m4v') || mime === 'video/mp4' || mime.startsWith('video/') || mime.startsWith('image/') || mime === 'audio/mp4') {
+      return setErr('Fichier refusé. Seuls les audios MP3, AAC ou OGG sont acceptés.');
     }
     if (!Object.prototype.hasOwnProperty.call(MIME, ext) || (mime && EXT_BY_MIME[mime] !== ext)) {
       return setErr('Format refusé. Seuls les fichiers audio MP3, AAC ou OGG sont acceptés.');
@@ -78,8 +90,8 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
       {showForm && (
         <div className="slot-form">
           <input type="text" value={title} maxLength={80} onChange={e => setTitle(e.target.value)} placeholder="Titre (ex. Anime – nom de l'opening)" />
-          <input type="file" accept=".mp3,.aac,.ogg,audio/mpeg,audio/aac,audio/ogg" onChange={e => setFile(e.target.files?.[0] ?? null)} />
-          <p className="muted small">Audio uniquement : MP3, AAC ou OGG. MP4/vidéo interdit. 2:30 et 3,5 Mo maximum.</p>
+          <input type="file" accept="audio/*,.mp3,.aac,.ogg" onChange={e => chooseFile(e.target.files?.[0])} />
+          <p className="muted small">Audio uniquement : MP3, AAC ou OGG. Les images et vidéos sont refusées. 2:30 et 3,5 Mo maximum.</p>
           <div className="acts"><button type="button" onClick={send} disabled={busy}>{busy ? 'Envoi…' : entry ? 'Remplacer' : 'Envoyer'}</button>{editing && <button type="button" className="ghost" onClick={() => setEditing(false)} disabled={busy}>Annuler</button>}</div>
         </div>
       )}

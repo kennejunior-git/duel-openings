@@ -31,10 +31,10 @@ function pairCost(a: QualificationPlayer, b: QualificationPlayer): number {
 }
 
 /**
- * Creates a complete pairing (no bye) for an even field. It first minimizes
- * rematches, then keeps similar scores together, then prefers win-vs-win and
- * loss-vs-loss pairings. If a perfect rematch-free matching is impossible,
- * the least disruptive rematch is used rather than giving anyone a bye.
+ * Creates a complete pairing (no bye) for an even field. This greedy heuristic
+ * prioritizes no rematches, then nearby scores and same-result groups. It is
+ * not a proof of globally optimal pairing; production pairing must validate
+ * all possible pairings before accepting a rematch.
  */
 export function pairQualificationRound(players: QualificationPlayer[]): QualificationPair[] {
   if (players.length === 0 || players.length % 2 !== 0) {
@@ -74,4 +74,38 @@ export function rankQualificationPlayers<T extends {
     b.opponentPoints - a.opponentPoints ||
     a.id.localeCompare(b.id)
   );
+}
+
+export type BarrageRound = { round: number; pairs: QualificationPair[]; resting: string | null };
+
+/**
+ * Full round-robin schedule for a boundary tie in the qualification ranking.
+ * For an odd number of tied players, one player rests each round, rotating
+ * evenly: every player plays exactly n-1 matches and rests exactly once.
+ * Resting never grants automatic qualification or a win.
+ */
+export function buildBarrageSchedule(playerIds: string[]): BarrageRound[] {
+  if (playerIds.length < 2) throw new Error('Un barrage nécessite au moins deux participants.');
+  if (new Set(playerIds).size !== playerIds.length) throw new Error('Identifiants de barrage en double.');
+  const ring: (string | null)[] = [...playerIds];
+  if (ring.length % 2 === 1) ring.push(null);
+  const rounds: BarrageRound[] = [];
+  const totalRounds = ring.length - 1;
+  for (let round = 0; round < totalRounds; round++) {
+    const pairs: QualificationPair[] = [];
+    let resting: string | null = null;
+    for (let i = 0; i < ring.length / 2; i++) {
+      const a = ring[i];
+      const b = ring[ring.length - 1 - i];
+      if (a === null) resting = b;
+      else if (b === null) resting = a;
+      else pairs.push([a, b]);
+    }
+    rounds.push({ round: round + 1, pairs, resting });
+    const fixed = ring[0];
+    const tail = ring.slice(1);
+    tail.unshift(tail.pop()!);
+    ring.splice(0, ring.length, fixed, ...tail);
+  }
+  return rounds;
 }

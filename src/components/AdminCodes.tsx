@@ -150,7 +150,7 @@ export default function AdminCodes() {
         </label>
       )}
       <div className="row">
-        <label>Nombre de codes<input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} value={count} onChange={e => setCount(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={() => { const n = Number(count); setCount(String(!count || n < 1 ? 1 : Math.min(60, n))); }} /></label>
+        <label>Nombre de codes<input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} value={count} onChange={e => setCount(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
         <button type="button" className="go" onClick={gen} disabled={busy || (role === 'admin' && !adminCode.trim())}>{busy ? '…' : 'Générer'}</button>
       </div>
       {fresh.length > 0 && (

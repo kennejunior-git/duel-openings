@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Swords, Music, Trophy, User } from 'lucide-react';
+import { Home, Swords, Music, Trophy, User, LayoutDashboard } from 'lucide-react';
 const ALL = [
   { href: '/', label: 'Accueil', Icon: Home },
   { href: '/duel', label: 'Duel', Icon: Swords },
   { href: '/openings', label: 'Openings', Icon: Music, only: ['participant'] },
+  { href: '/admin', label: 'Admin', Icon: LayoutDashboard, only: ['admin'] },
   { href: '/tableau', label: 'Tableau', Icon: Trophy },
   { href: '/profil', label: 'Profil', Icon: User },
 ];

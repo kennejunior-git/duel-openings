@@ -15,6 +15,6 @@ export async function getSession(): Promise<Session | null> {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const s: Session = JSON.parse(Buffer.from(p, 'base64url').toString());
-    return (await rpc<boolean>('app_session_ok', { p_id: s.id, p_session_version: s.session_version })) ? s : null;
+    return (await rpc<boolean>('app_session_ok', { p_id: s.id, p_session_version: s.session_version ?? 1 })) ? s : null;
   } catch { return null; }
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import '../admin.css';
+import './admin.css';
 type Entry = { id:string; pseudo:string; position:number; title:string; audio_key:string; duration_sec:number; size_bytes:number; created_at:string; };
 type Data = { tournament:string|null; entries:Entry[]; publicBase:string; };
 type Hashed = { id:string; hash:string; };

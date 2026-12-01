@@ -1,7 +1,7 @@
 'use client';
 import './openings.css';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, RefreshCw } from 'lucide-react';
 type E = { id: string; position: number; title: string; audio_key: string; duration_sec: number; size_bytes: number };
 type D = { tournament: { id: string; name: string; status: string } | null; entries: E[]; publicBase: string };
 const MAX_BYTES = 3_500_000, MAX_SEC = 150;
@@ -32,6 +32,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   function chooseFile(selected?: File) {
     setErr('');
     if (!selected) { setFile(null); return; }
@@ -109,8 +110,10 @@ export default function OpeningsManager() {
   const [d, setD] = useState<D | null>(null);
   const [err, setErr] = useState('');
   const load = useCallback(async () => {
+    setRefreshing(true);
     try { const r = await fetch('/api/openings', { cache: 'no-store' }); if (!r.ok) throw new Error(); setD(await r.json()); setErr(''); }
     catch { setErr('Impossible de charger tes openings.'); }
+    finally { setRefreshing(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
   if (err) return <p className="err" role="alert">{err}</p>;
@@ -119,7 +122,12 @@ export default function OpeningsManager() {
   const locked = d.tournament.status !== 'upload';
   return (
     <div className="openings">
-      <p className="muted">{d.tournament.name} · {locked ? "Les openings sont verrouillés, le tournoi a commencé." : "Envoie jusqu'à 3 openings et choisis l'ordre dans lequel ils passent."}</p>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+        <p className="muted" style={{margin:0}}>{d.tournament.name} · {locked ? "Les openings sont verrouillés, le tournoi a commencé." : "Envoie jusqu'à 3 openings et choisis l'ordre dans lequel ils passent."}</p>
+        <button type="button" className="ghost" onClick={load} disabled={refreshing} style={{display:'inline-flex',alignItems:'center',gap:6}}><RefreshCw size={16}/>{refreshing?'Actualisation…':'Actualiser mes openings'}</button>
+      </div>
+      <p className="muted small">Les openings déposés par l’administrateur à ta place apparaissent également ici. Tu peux écouter chaque audio et vérifier son titre.</p>
+      <div className="muted small" style={{display:'flex',gap:8,flexWrap:'wrap'}}><span>{d.entries.length}/3 openings enregistrés</span>{d.entries.length===3&&<b> · Tes trois openings sont disponibles ci-dessous.</b>}</div>
       {[1, 2, 3].map(p => <Slot key={`${p}-${d.entries.find(e => e.position === p)?.id ?? 'vide'}`} pos={p} entry={d.entries.find(e => e.position === p)} base={d.publicBase} locked={locked} onChange={load} />)}
     </div>
   );

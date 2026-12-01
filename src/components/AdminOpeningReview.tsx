@@ -4,7 +4,8 @@ import Link from 'next/link';
 import AdminUploadForParticipant from './AdminUploadForParticipant';
 import './admin.css';
 type Entry = { id:string; pseudo:string; position:number; title:string; audio_key:string; duration_sec:number; size_bytes:number; created_at:string; };
-type Data = { tournament:string|null; entries:Entry[]; publicBase:string; };
+type Participant = {id:string;pseudo:string;entries:{position:number;title:string}[]};
+type Data = { tournament:string|null; entries:Entry[]; publicBase:string; participants:Participant[]; uploadTournament:{name:string}|null; };
 type Hashed = { id:string; hash:string; };
 const size = (n:number) => (n/1e6).toFixed(2).replace('.',',')+' Mo';
 export default function AdminOpeningReview() {
@@ -52,7 +53,7 @@ export default function AdminOpeningReview() {
       <div><h2>Contrôle des openings</h2><p className="muted" style={{margin:'4px 0 0'}}>Écoute et compare les fichiers envoyés par les participants.</p></div>
       <Link href="/admin" className="ghost" style={{textDecoration:'none'}}>← Administration</Link>
     </div>
-    <AdminUploadForParticipant onSaved={load}/>
+    <AdminUploadForParticipant onSaved={load} participants={data?.participants||[]} tournament={data?.uploadTournament?.name||''}/>
     {data?.tournament&&<p className="muted">Tournoi : <b>{data.tournament}</b></p>}
     {!data?.tournament&&data&&<p className="muted">Aucun tournoi actif ou récent.</p>}
     <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,margin:'14px 0'}}>

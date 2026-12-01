@@ -1,8 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 type Participant = { id:string; pseudo:string; entries:{position:number;title:string}[] };
-type Props = { onSaved:()=>void };
+type Props = { onSaved:()=>void; participants:Participant[]; tournament:string };
 const MIME:Record<string,string>={mp3:'audio/mpeg',aac:'audio/aac',ogg:'audio/ogg'};
 const EXT:Record<string,string>={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/aac':'aac','audio/x-aac':'aac','audio/ogg':'ogg'};
 const MAX=3_500_000;
@@ -15,9 +15,7 @@ function getDuration(file:File):Promise<number>{
     audio.src=url;
   });
 }
-export default function AdminUploadForParticipant({onSaved}:Props){
-  const [participants,setParticipants]=useState<Participant[]>([]);
-  const [tournament,setTournament]=useState('');
+export default function AdminUploadForParticipant({onSaved,participants,tournament}:Props){
   const [participant,setParticipant]=useState('');
   const [position,setPosition]=useState('1');
   const [title,setTitle]=useState('');
@@ -26,11 +24,6 @@ export default function AdminUploadForParticipant({onSaved}:Props){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [success,setSuccess]=useState('');
-  useEffect(()=>{
-    let active=true;
-    fetch('/api/admin/openings',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Chargement impossible.');if(active){setParticipants(d.participants||[]);setTournament(d.uploadTournament?.name||'');}}).catch(e=>{if(active)setError(e.message||'Impossible de charger les participants.');});
-    return()=>{active=false;};
-  },[]);
   const selected=participants.find(p=>p.id===participant);
   const existing=selected?.entries.find(e=>e.position===Number(position));
   function choose(f?:File){setError('');setSuccess('');if(!f){setFile(null);return;}const ext=f.name.toLowerCase().split('.').pop()||'',mime=f.type.toLowerCase();if(!Object.prototype.hasOwnProperty.call(MIME,ext)||mime.startsWith('image/')||mime.startsWith('video/')||(mime&&EXT[mime]!==ext)){setFile(null);setError('Format refusé : seuls MP3, AAC et OGG sont acceptés.');return;}if(f.size>MAX){setFile(null);setError('Fichier trop volumineux : maximum 3,5 Mo.');return;}setFile(f);}
@@ -52,7 +45,6 @@ export default function AdminUploadForParticipant({onSaved}:Props){
       const saved=await saveRes.json();if(!saveRes.ok)throw new Error(saved.error||'Enregistrement impossible.');
       setSuccess(`Opening ${position} enregistré pour ${selected?.pseudo||'le participant'}.`);
       setFile(null);setTitle('');setReplace(false);
-      const r=await fetch('/api/admin/openings',{cache:'no-store'});const fresh=await r.json();if(r.ok)setParticipants(fresh.participants||[]);
       onSaved();
     }catch(e){setError(e instanceof Error?e.message:'Une erreur est survenue.');}
     finally{setBusy(false);}

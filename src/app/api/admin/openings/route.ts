@@ -3,7 +3,7 @@ import { getSession } from '@/lib/session';
 export const dynamic = 'force-dynamic';
 const base = process.env.SUPABASE_URL!;
 const fail = (message:string, status=400) => Response.json({error:message},{status});
-const exts = new Set(['mp3','aac','ogg']);
+const exts = new Set(['mp3','aac','ogg','m4a']);
 async function admin(){const s=await getSession();return s?.role==='admin'?s:null;}
 export async function GET(){
   const s=await admin();
@@ -25,7 +25,7 @@ export async function POST(req:Request){
     if(!/^[0-9a-f-]{36}$/i.test(participantId))return fail('Participant invalide.');
     if(b.action==='prepare'){
       const ext=String(b.ext||'').toLowerCase();
-      if(!exts.has(ext))return fail('Format refusé. Seuls MP3, AAC et OGG sont acceptés.');
+      if(!exts.has(ext))return fail('Format refusé. Seuls MP3, AAC, OGG et M4A sont acceptés.');
       const path=await rpc<string>('app_admin_prepare_upload',{p_admin_id:s.id,p_participant_id:participantId,p_ext:ext});
       return Response.json({path,uploadUrl:`${base}/storage/v1/object/openings/${path}`,key:process.env.SUPABASE_ANON_JWT});
     }

@@ -3,8 +3,8 @@ import { useState } from 'react';
 
 type Participant = { id:string; pseudo:string; entries:{position:number;title:string}[] };
 type Props = { onSaved:()=>void; participants:Participant[]; tournament:string };
-const MIME:Record<string,string>={mp3:'audio/mpeg',aac:'audio/aac',ogg:'audio/ogg'};
-const EXT:Record<string,string>={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/aac':'aac','audio/x-aac':'aac','audio/ogg':'ogg'};
+const MIME:Record<string,string>={mp3:'audio/mpeg',aac:'audio/aac',ogg:'audio/ogg',m4a:'audio/mp4'};
+const EXT:Record<string,string>={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/aac':'aac','audio/x-aac':'aac','audio/ogg':'ogg','audio/mp4':'m4a','audio/x-m4a':'m4a'};
 const MAX=3_500_000;
 function getDuration(file:File):Promise<number>{
   return new Promise((resolve,reject)=>{
@@ -26,7 +26,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
   const [success,setSuccess]=useState('');
   const selected=participants.find(p=>p.id===participant);
   const existing=selected?.entries.find(e=>e.position===Number(position));
-  function choose(f?:File){setError('');setSuccess('');if(!f){setFile(null);return;}const ext=f.name.toLowerCase().split('.').pop()||'',mime=f.type.toLowerCase();if(!Object.prototype.hasOwnProperty.call(MIME,ext)||mime.startsWith('image/')||mime.startsWith('video/')||(mime&&EXT[mime]!==ext)){setFile(null);setError('Format refusé : seuls MP3, AAC et OGG sont acceptés.');return;}if(f.size>MAX){setFile(null);setError('Fichier trop volumineux : maximum 3,5 Mo.');return;}setFile(f);}
+  function choose(f?:File){setError('');setSuccess('');if(!f){setFile(null);return;}const ext=f.name.toLowerCase().split('.').pop()||'',mime=f.type.toLowerCase();if(!Object.prototype.hasOwnProperty.call(MIME,ext)||mime.startsWith('image/')||mime.startsWith('video/')||(mime&&EXT[mime]!==ext)){setFile(null);setError('Format refusé : seuls MP3, AAC, OGG et M4A sont acceptés.');return;}if(f.size>MAX){setFile(null);setError('Fichier trop volumineux : maximum 3,5 Mo.');return;}setFile(f);}
   async function submit(){
     setError('');setSuccess('');
     if(!participant)return setError('Choisis un participant.');
@@ -68,9 +68,9 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
       <input value={title} maxLength={80} onChange={e=>setTitle(e.target.value)} placeholder="Anime – nom de l’opening" style={{width:'100%',boxSizing:'border-box'}}/>
     </label>
     <label>Fichier audio
-      <input type="file" accept=".mp3,.aac,.ogg,audio/mpeg,audio/aac,audio/ogg" onChange={e=>choose(e.target.files?.[0])} style={{width:'100%'}}/>
+      <input type="file" accept=".mp3,.aac,.ogg,.m4a,audio/mpeg,audio/aac,audio/ogg,audio/mp4" onChange={e=>choose(e.target.files?.[0])} style={{width:'100%'}}/>
     </label>
-    <p className="muted small" style={{margin:0}}>MP3, AAC ou OGG uniquement · 3,5 Mo maximum · 2 min 30 maximum. Les images et vidéos sont refusées.</p>
+    <p className="muted small" style={{margin:0}}>MP3, AAC, OGG ou M4A uniquement · 3,5 Mo maximum · 2 min 30 maximum. Les images et vidéos sont refusées.</p>
     {existing&&<label style={{display:'flex',gap:8,alignItems:'center',color:'var(--paper)'}}><input type="checkbox" checked={replace} onChange={e=>setReplace(e.target.checked)}/> Je confirme remplacer l’opening déjà enregistré.</label>}
     <button type="button" onClick={submit} disabled={busy||!participant||!file}>{busy?'Envoi et enregistrement…':'Enregistrer pour ce participant'}</button>
     {error&&<p className="err" role="alert">{error}</p>}

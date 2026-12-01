@@ -32,7 +32,6 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
   function chooseFile(selected?: File) {
     setErr('');
     if (!selected) { setFile(null); return; }
@@ -109,6 +108,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
 export default function OpeningsManager() {
   const [d, setD] = useState<D | null>(null);
   const [err, setErr] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
     setRefreshing(true);
     try { const r = await fetch('/api/openings', { cache: 'no-store' }); if (!r.ok) throw new Error(); setD(await r.json()); setErr(''); }

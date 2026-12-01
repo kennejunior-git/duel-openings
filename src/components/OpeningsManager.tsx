@@ -62,13 +62,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
     try {
       const d = await duration(file).catch(() => { throw new Error('Impossible de lire ce fichier audio.'); });
       if (d > MAX_SEC) throw new Error(`Trop long (${mmss(Math.round(d))}). Maximum 2:30.`);
-      const form = new FormData();
-      form.append('action', 'upload');
-      form.append('position', String(pos));
-      form.append('title', title.trim());
-      form.append('duration', String(d));
-      form.append('file', file, file.name);
-      const r = await fetch('/api/openings', { method: 'POST', body: form });
+      const r = await fetch('/api/openings', { method: 'POST', headers: { 'Content-Type': MIME[ext], 'x-opening-action': 'upload', 'x-opening-position': String(pos), 'x-opening-title': encodeURIComponent(title.trim()), 'x-opening-duration': String(d), 'x-opening-filename': encodeURIComponent(file.name) }, body: file });
       const result = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(result.error || "L'envoi du fichier a échoué. Réessaie.");
       setFile(null); setEditing(false); onChange();

@@ -37,9 +37,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
     try{
       const d=await getDuration(file);if(d>150)throw new Error('Durée maximale : 2 min 30.');
       const ext=file.name.toLowerCase().split('.').pop()!;
-      const form=new FormData();
-      form.append('action','upload');form.append('participantId',participant);form.append('position',position);form.append('title',title.trim());form.append('duration',String(d));form.append('file',file,file.name);
-      const saveRes=await fetch('/api/admin/openings',{method:'POST',body:form});
+      const saveRes=await fetch('/api/admin/openings',{method:'POST',headers:{'Content-Type':MIME[ext],'x-opening-action':'upload','x-opening-participant':participant,'x-opening-position':position,'x-opening-title':encodeURIComponent(title.trim()),'x-opening-duration':String(d),'x-opening-filename':encodeURIComponent(file.name)},body:file});
       const saved=await saveRes.json();if(!saveRes.ok)throw new Error(saved.error||'Enregistrement impossible.');
       setSuccess(`Opening ${position} enregistré pour ${selected?.pseudo||'le participant'}.`);
       setFile(null);setTitle('');setReplace(false);

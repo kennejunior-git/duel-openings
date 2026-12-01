@@ -37,11 +37,9 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
     try{
       const d=await getDuration(file);if(d>150)throw new Error('Durée maximale : 2 min 30.');
       const ext=file.name.toLowerCase().split('.').pop()!;
-      const prepRes=await fetch('/api/admin/openings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'prepare',participantId:participant,ext})});
-      const prep=await prepRes.json();if(!prepRes.ok)throw new Error(prep.error||'Préparation impossible.');
-      const up=await fetch(prep.uploadUrl,{method:'POST',headers:{apikey:prep.key,Authorization:`Bearer ${prep.key}`,'Content-Type':MIME[ext]},body:file});
-      if(!up.ok)throw new Error('Le stockage a refusé le fichier audio.');
-      const saveRes=await fetch('/api/admin/openings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',participantId:participant,position:Number(position),title:title.trim(),path:prep.path,duration:Math.round(d)})});
+      const form=new FormData();
+      form.append('action','upload');form.append('participantId',participant);form.append('position',position);form.append('title',title.trim());form.append('duration',String(d));form.append('file',file,file.name);
+      const saveRes=await fetch('/api/admin/openings',{method:'POST',body:form});
       const saved=await saveRes.json();if(!saveRes.ok)throw new Error(saved.error||'Enregistrement impossible.');
       setSuccess(`Opening ${position} enregistré pour ${selected?.pseudo||'le participant'}.`);
       setFile(null);setTitle('');setReplace(false);

@@ -39,7 +39,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
     const mime = selected.type.toLowerCase();
     if (mime.startsWith('image/') || mime.startsWith('video/') || (!Object.prototype.hasOwnProperty.call(MIME, ext)) || (mime && EXT_BY_MIME[mime] !== ext)) {
       setFile(null);
-      setErr('Fichier refusé. Tu peux envoyer uniquement un audio MP3, AAC ou OGG, pas une image ni une vidéo.');
+      setErr('Fichier refusé. Seuls les audios MP3, AAC, OGG ou M4A sont acceptés.');
       return;
     }
     setFile(selected);
@@ -62,10 +62,15 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
     try {
       const d = await duration(file).catch(() => { throw new Error('Impossible de lire ce fichier audio.'); });
       if (d > MAX_SEC) throw new Error(`Trop long (${mmss(Math.round(d))}). Maximum 2:30.`);
-      const prep = await post({ action: 'prepare', ext });
-      const up = await fetch(prep.uploadUrl, { method: 'POST', headers: { apikey: prep.key, Authorization: `Bearer ${prep.key}`, 'Content-Type': MIME[ext] }, body: file });
-      if (!up.ok) throw new Error("L'envoi du fichier a été refusé. Réessaie.");
-      await post({ action: 'save', position: pos, title, path: prep.path, duration: d });
+      const form = new FormData();
+      form.append('action', 'upload');
+      form.append('position', String(pos));
+      form.append('title', title.trim());
+      form.append('duration', String(d));
+      form.append('file', file, file.name);
+      const r = await fetch('/api/openings', { method: 'POST', body: form });
+      const result = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(result.error || "L'envoi du fichier a échoué. Réessaie.");
       setFile(null); setEditing(false); onChange();
     } catch (e) { setErr(e instanceof Error ? e.message : 'Erreur.'); } finally { setBusy(false); }
   }

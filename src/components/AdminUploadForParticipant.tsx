@@ -27,7 +27,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
   const [success,setSuccess]=useState('');
   const selected=participants.find(p=>p.id===participant);
   const existing=selected?.entries.find(e=>e.position===Number(position));
-  function choose(f?:File){setError('');setSuccess('');if(!f){setFile(null);return;}const ext=f.name.toLowerCase().split('.').pop()||'',mime=f.type.toLowerCase();if(!Object.prototype.hasOwnProperty.call(MIME,ext)||mime.startsWith('image/')||mime.startsWith('video/')||(mime&&EXT[mime]!==ext)){setFile(null);setError('Format refusé : seuls MP3, AAC, OGG et M4A sont acceptés.');return;}if(f.size>MAX){setFile(null);setError('Fichier trop volumineux : maximum 3,5 Mo.');return;}setFile(f);}
+  function choose(f?:File){setError('');setSuccess('');if(!f){setFile(null);return;}const ext=f.name.toLowerCase().split('.').pop()||'',mime=f.type.toLowerCase();if(!Object.prototype.hasOwnProperty.call(MIME,ext)||mime.startsWith('image/')||mime.startsWith('video/')){setFile(null);setError('Format refusé : seuls MP3, AAC, OGG et M4A sont acceptés.');return;}if(mime&&EXT[mime]&&EXT[mime]!==ext){setFile(null);setError('Le type du fichier ne correspond pas à son extension.');return;}if(f.size>MAX){setFile(null);setError('Fichier trop volumineux : maximum 3,5 Mo.');return;}setFile(f);}
   async function submit(){
     setError('');setSuccess('');
     if(!participant)return setError('Choisis un participant.');
@@ -73,7 +73,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
     </label>
     <p className="muted small" style={{margin:0}}>MP3, AAC, OGG ou M4A uniquement · 3,5 Mo maximum · 2 min 30 maximum. Les images et vidéos sont refusées.</p>
     {existing&&<label style={{display:'flex',gap:8,alignItems:'center',color:'var(--paper)'}}><input type="checkbox" checked={replace} onChange={e=>setReplace(e.target.checked)}/> Je confirme remplacer l’opening déjà enregistré.</label>}
-    <button type="button" onClick={submit} disabled={busy||!participant||!file}>{busy?'Envoi et enregistrement…':'Enregistrer pour ce participant'}</button>
+    <button type="button" onClick={submit} disabled={busy}>{busy?'Envoi et enregistrement…':'Enregistrer pour ce participant'}</button>
     {error&&<p className="err" role="alert">{error}</p>}
     {success&&<p className="msg" role="status">{success}</p>}
   </div>;

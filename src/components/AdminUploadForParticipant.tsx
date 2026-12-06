@@ -20,6 +20,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
   const [position,setPosition]=useState('1');
   const [title,setTitle]=useState('');
   const [file,setFile]=useState<File|null>(null);
+  const [fileInputKey,setFileInputKey]=useState(0);
   const [replace,setReplace]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -44,7 +45,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
       const saveRes=await fetch('/api/admin/openings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',participantId:participant,position:Number(position),title:title.trim(),path:prep.path,duration:Math.round(d)})});
       const saved=await saveRes.json();if(!saveRes.ok)throw new Error(saved.error||'Enregistrement impossible.');
       setSuccess(`Opening ${position} enregistré pour ${selected?.pseudo||'le participant'}.`);
-      setFile(null);setTitle('');setReplace(false);
+      setFile(null);setFileInputKey(k=>k+1);setTitle('');setReplace(false);
       onSaved();
     }catch(e){setError(e instanceof Error?e.message:'Une erreur est survenue.');}
     finally{setBusy(false);}
@@ -53,13 +54,13 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
     <div><b>Envoyer un opening à la place d’un participant</b><p className="muted small" style={{margin:'4px 0 0'}}>L’administrateur peut enregistrer le fichier audio fourni par le participant. L’envoi est possible uniquement tant que le tournoi accepte les openings.</p></div>
     {tournament&&<p className="muted small" style={{margin:0}}>Tournoi : {tournament}</p>}
     <label>Participant
-      <select value={participant} onChange={e=>{setParticipant(e.target.value);setReplace(false);setSuccess('');}} style={{width:'100%',padding:12,background:'var(--night)',color:'var(--paper)',border:'1px solid var(--line)',borderRadius:8}}>
+      <select value={participant} onChange={e=>{setParticipant(e.target.value);setReplace(false);setSuccess('');setError('');setFile(null);setFileInputKey(k=>k+1);}} style={{width:'100%',padding:12,background:'var(--night)',color:'var(--paper)',border:'1px solid var(--line)',borderRadius:8}}>
         <option value="">Sélectionner un participant</option>
         {participants.map(p=><option key={p.id} value={p.id}>{p.pseudo} · {p.entries.length}/3 openings</option>)}
       </select>
     </label>
     <label>Numéro de l’opening
-      <select value={position} onChange={e=>{setPosition(e.target.value);setReplace(false);}} style={{width:'100%',padding:12,background:'var(--night)',color:'var(--paper)',border:'1px solid var(--line)',borderRadius:8}}>
+      <select value={position} onChange={e=>{setPosition(e.target.value);setReplace(false);setSuccess('');setError('');setFile(null);setFileInputKey(k=>k+1);}} style={{width:'100%',padding:12,background:'var(--night)',color:'var(--paper)',border:'1px solid var(--line)',borderRadius:8}}>
         {[1,2,3].map(n=><option key={n} value={n}>Opening {n}</option>)}
       </select>
     </label>
@@ -68,7 +69,7 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
       <input value={title} maxLength={80} onChange={e=>setTitle(e.target.value)} placeholder="Anime – nom de l’opening" style={{width:'100%',boxSizing:'border-box'}}/>
     </label>
     <label>Fichier audio
-      <input type="file" accept=".mp3,.aac,.ogg,.m4a,audio/mpeg,audio/aac,audio/ogg,audio/mp4" onChange={e=>choose(e.target.files?.[0])} style={{width:'100%'}}/>
+      <input key={fileInputKey} type="file" accept=".mp3,.aac,.ogg,.m4a,audio/mpeg,audio/aac,audio/ogg,audio/mp4" onChange={e=>choose(e.target.files?.[0])} style={{width:'100%'}}/>
     </label>
     <p className="muted small" style={{margin:0}}>MP3, AAC, OGG ou M4A uniquement · 3,5 Mo maximum · 2 min 30 maximum. Les images et vidéos sont refusées.</p>
     {existing&&<label style={{display:'flex',gap:8,alignItems:'center',color:'var(--paper)'}}><input type="checkbox" checked={replace} onChange={e=>setReplace(e.target.checked)}/> Je confirme remplacer l’opening déjà enregistré.</label>}

@@ -44,7 +44,7 @@ export default function AdminRounds() {
       )}
       {i?.tournament && !i.finished && (i.open ?? 0) === 0 && (
         <div className="stat">
-          <p>Prêt pour le <b>tour {i.next_round}</b> (opening n°{i.next_opening}).</p>
+          <p>Prêt pour {i.next_opening === 4 ? <b>la finale et la petite finale</b> : <>le <b>tour {i.next_round}</b></>} (opening n°{i.next_opening}).</p>
           <div className="seg" role="group" aria-label="Durée du vote en minutes">
             {[5, 15, 30, 60].map(m => <button key={m} type="button" className={minutes === m ? 'on' : ''} aria-pressed={minutes === m} onClick={() => setMinutes(m)}>{m} min</button>)}
           </div>

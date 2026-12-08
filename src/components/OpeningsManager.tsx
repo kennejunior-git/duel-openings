@@ -73,7 +73,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
   const showForm = !locked && (!entry || editing);
   return (
     <div className="slot">
-      <div className="slot-head"><span className="badge">{pos}</span><b>{ROUND[pos - 1]}</b>{entry && !locked && (
+      <div className="slot-head"><span className="badge">{pos}</span><b>{ROUND[pos - 1]}</b>{entry && !locked && pos <= 3 && (
         <span className="moves">
           <button type="button" className="ghost" aria-label="Monter" disabled={busy || pos === 1} onClick={() => act({ action: 'swap', a: pos, b: pos - 1 })}><ArrowUp size={18} /></button>
           <button type="button" className="ghost" aria-label="Descendre" disabled={busy || pos === 3} onClick={() => act({ action: 'swap', a: pos, b: pos + 1 })}><ArrowDown size={18} /></button>
@@ -98,7 +98,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
       {entry && !locked && !editing && (
         <div className="acts">
           <button type="button" className="ghost" onClick={() => { setTitle(entry.title); setEditing(true); }} disabled={busy}>Remplacer</button>
-          <button type="button" className="danger" onClick={() => (confirmDel ? act({ action: 'delete', position: pos }) : setConfirmDel(true))} disabled={busy}>{confirmDel ? 'Confirmer' : 'Supprimer'}</button>
+          {pos <= 3 && <button type="button" className="danger" onClick={() => (confirmDel ? act({ action: 'delete', position: pos }) : setConfirmDel(true))} disabled={busy}>{confirmDel ? 'Confirmer' : 'Supprimer'}</button>}
         </div>
       )}
       {err && <p className="err" role="alert">{err}</p>}

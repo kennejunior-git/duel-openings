@@ -361,7 +361,7 @@ begin
     'finished', v_finished
   );
 end
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.app_admin_close_round(p_admin_id uuid)
@@ -462,7 +462,7 @@ begin
   if v_winner_count=1 or exists (select 1 from public.matches fm where fm.tournament_id=t.id and fm.round=v_round and fm.phase='grand_final' and fm.winner is not null) then update public.tournaments set status='done' where id=t.id; v_finished:=true; end if;
   return jsonb_build_object('round',v_round,'matches',v_open,'finished',v_finished,'winners',v_winner_count);
 end
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.app_admin_round_info(p_admin_id uuid)
@@ -594,7 +594,7 @@ begin
     )
   );
 end
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.app_my_entries(p_code_id uuid)
@@ -870,7 +870,7 @@ begin
 
   return result;
 end
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.app_duel(p_code_id uuid)
@@ -931,4 +931,4 @@ begin
  where m.tournament_id=t.id and m.winner is null;
  return result;
 end;
-$function$
+$function$;

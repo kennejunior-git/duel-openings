@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 type Slot = { entry_id: string; mine: boolean; votes: number | null; pub?: number | null; jury?: number | null; score?: number | null; won: boolean | null; picked: boolean; pseudo: string | null; title: string | null } | null;
 type VoteDetail = { pseudo: string | null; role: string; entry_id: string };
-type M = { n: number; id: string; state: 'open' | 'closing' | 'bye' | 'closed'; decided_by: string | null; slot_1: Slot; slot_2: Slot; vote_details?: VoteDetail[] | null; tiebreak_details?: VoteDetail[] | null };
+type M = { n: number; id: string; phase?: 'knockout' | 'grand_final' | 'small_final'; state: 'open' | 'closing' | 'bye' | 'closed'; decided_by: string | null; slot_1: Slot; slot_2: Slot; vote_details?: VoteDetail[] | null; tiebreak_details?: VoteDetail[] | null };
 type R = { round: number; matches: M[] };
 type P = { pseudo: string; title: string };
 type D = { tournament: { name: string; status: string; jury_enabled?: boolean } | null; champion?: P | null; finalist?: P | null; rounds?: R[] };
@@ -33,13 +33,13 @@ function Row({ s, letter, total, jury }: { s: NonNullable<Slot>; letter: 'A' | '
   );
 }
 
-function Match({ m, jury }: { m: M; jury: boolean }) {
+function Match({ m, jury, semifinal }: { m: M; jury: boolean; semifinal: boolean }) {
   const total = (m.slot_1?.votes ?? 0) + (m.slot_2?.votes ?? 0);
   const chip = m.state === 'open' ? ['En vote', 'live'] : m.state === 'closing' ? ['Clôture', 'live'] : m.state === 'bye' ? ['Qualifié d’office', 'bye'] : ['Terminé', 'done'];
   const method = m.decided_by ? HOW[m.decided_by] ?? 'Résultat enregistré' : '';
   return (
     <article className="bracket-match">
-      <header className="bracket-match-head"><b>Combat {m.n}</b><span className={`match-state ${chip[1]}`}>{chip[0]}</span></header>
+      <header className="bracket-match-head"><b>{m.phase === 'grand_final' ? 'Finale' : m.phase === 'small_final' ? 'Petite finale · 3e place' : semifinal ? `Demi-finale ${m.n}` : `Combat ${m.n}`}</b><span className={`match-state ${chip[1]}`}>{chip[0]}</span></header>
       <div className="match-results">
         {m.slot_1 && <Row s={m.slot_1} letter="A" total={total} jury={jury} />}
         {m.slot_2 && <Row s={m.slot_2} letter="B" total={total} jury={jury} />}
@@ -114,8 +114,8 @@ export default function BracketBoard() {
         const roundDone = r.matches.every(m => m.state === 'closed' || m.state === 'bye');
         return (
           <section className="round-section" key={r.round}>
-            <header className="round-heading"><div><span className="eyebrow">PHASE {r.round}</span><h2>Tour {r.round}</h2></div><span className={`round-count ${roundDone ? 'complete' : ''}`}>{r.matches.length} combat{r.matches.length > 1 ? 's' : ''} · {roundDone ? 'Terminé' : 'En cours'}</span></header>
-            <div className="round-matches">{r.matches.map(m => <Match key={m.id} m={m} jury={!!d.tournament?.jury_enabled} />)}</div>
+            <header className="round-heading"><div><span className="eyebrow">{r.matches.some(m => m.phase === 'grand_final') ? 'PHASE FINALE' : r.matches.length === 2 && r.matches.every(m => m.phase === 'knockout') ? 'DEMI-FINALES' : `PHASE ${r.round}`}</span><h2>{r.matches.some(m => m.phase === 'grand_final') ? 'Finale et petite finale' : r.matches.length === 2 && r.matches.every(m => m.phase === 'knockout') ? 'Demi-finales' : `Tour ${r.round}`}</h2></div><span className={`round-count ${roundDone ? 'complete' : ''}`}>{r.matches.length} combat{r.matches.length > 1 ? 's' : ''} · {roundDone ? 'Terminé' : 'En cours'}</span></header>
+            <div className="round-matches">{r.matches.map(m => <Match key={m.id} m={m} jury={!!d.tournament?.jury_enabled} semifinal={r.matches.length === 2 && r.matches.every(x => x.phase === 'knockout')} />)}</div>
           </section>
         );
       })}

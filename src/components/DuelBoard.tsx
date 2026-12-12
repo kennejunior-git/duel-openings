@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 type S = { entry_id: string; audio_key: string; duration_sec: number; mine: boolean; liked?: boolean; likes?: number | null };
 type M = { id: string; round: number; n: number; phase?: 'knockout' | 'grand_final' | 'small_final'; closes_at: string; open: boolean; can_jury_vote?: boolean; can_jury_tiebreak?: boolean; my_tiebreak?: string | null; slot_1: S; slot_2: S; my_vote: string | null };
 type D = { tournament: { name: string } | null; role?: string; matches: M[]; publicBase: string };
+type VoteCounts = { round: number | null; matches: { match_id: string; n: number; opening_a: number; opening_b: number }[] };
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function Left({ to }: { to: string }) {
   const [ms, setMs] = useState<number | null>(null);
@@ -14,12 +15,12 @@ function Left({ to }: { to: string }) {
   return <span>Fin dans {h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(sec).padStart(2, '0')} s`}</span>;
 }
 function Side({ s, letter, base, picked, pending, dim, canVote, canLike, busy, onChoose, onLike }: {
-  s: S; letter: 'A' | 'B'; base: string; picked: boolean; pending: boolean; dim: boolean;
+  s: S; letter: 'A' | 'B'; base: string; picked: boolean; pending: boolean; dim: boolean; publicVotes: number;
   canVote: boolean; canLike: boolean; busy: boolean; onChoose: () => void; onLike: () => void;
 }) {
   return (
     <article className={`side ${letter === 'A' ? 'a' : 'b'}${picked ? ' picked' : ''}${pending ? ' pending' : ''}${dim ? ' dim' : ''}`}>
-      <div className="side-head"><div><span className="side-kicker">OPENING {letter}</span><b>{letter === 'A' ? 'Choix A' : 'Choix B'}</b></div><span className="audio-duration">{mmss(s.duration_sec)}</span></div>
+      <div className="side-head"><div><span className="side-kicker">OPENING {letter}</span><b>{letter === 'A' ? 'Choix A' : 'Choix B'}</b></div><span className="audio-duration">{mmss(s.duration_sec)}</span><span className="public-vote-count" aria-label={`${publicVotes} votes publics`}>{publicVotes} vote{publicVotes > 1 ? 's' : ''}</span></div>
       <audio controls preload="metadata" src={`${base}/${s.audio_key}`} aria-label={`Écouter l'opening ${letter}`} />
       <div className="side-actions">
         {s.mine ? <span className="note">Ton opening</span> : <button type="button" className="choose-button" onClick={onChoose} disabled={!canVote || busy} aria-pressed={pending}>{pending ? 'Sélectionné ✓' : picked ? 'Ton vote actuel' : `Choisir ${letter}`}</button>}
@@ -35,13 +36,29 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<{ matchId: string; entryId: string } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [voteCounts, setVoteCounts] = useState<VoteCounts | null>(null);
+  const loadVoteCounts = useCallback(async () => {
+    try {
+      const r = await fetch('/api/duel/vote-counts', { cache: 'no-store' });
+      if (r.ok) setVoteCounts(await r.json());
+    } catch { /* Les compteurs seront actualisés au prochain passage. */ }
+  }, []);
   const load = useCallback(async () => {
     setRefreshing(true);
     try { const r = await fetch('/api/duel', { cache: 'no-store' }); if (!r.ok) throw new Error(); setD(await r.json()); setErr(''); }
     catch { setErr('Impossible de charger les combats.'); }
     finally { setRefreshing(false); }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); loadVoteCounts(); }, [load, loadVoteCounts]);
+  const hasLiveMatches = Boolean(d?.tournament && d.matches.length);
+  useEffect(() => {
+    if (!hasLiveMatches) return;
+    const refresh = () => { if (document.visibilityState === 'visible') loadVoteCounts(); };
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
+  }, [hasLiveMatches, loadVoteCounts]);
 
   async function post(url: string, body: object, success: string) {
     setBusy(true); setErr(''); setNotice('');
@@ -49,7 +66,7 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Action refusée.');
-      setNotice(success); await load(); return true;
+      setNotice(success); await Promise.all([load(), loadVoteCounts()]); return true;
     } catch (e) { setErr(e instanceof Error ? e.message : 'Connexion impossible.'); return false; }
     finally { setBusy(false); }
   }
@@ -85,7 +102,7 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
             {!canVote && <p className="note">Mode administrateur : consultation uniquement, aucun vote ni like.</p>}
             <div className="sides">
               {sides.map(([L, s]) => (
-                <Side key={L} s={s} letter={L} base={d.publicBase} picked={m.my_vote === s.entry_id} pending={selected === s.entry_id} dim={!!selected && selected !== s.entry_id} canVote={votingOpen} canLike={canVote} busy={busy} onChoose={() => setPending({ matchId: m.id, entryId: s.entry_id })} onLike={() => like(s.entry_id)} />
+                <Side key={L} s={s} letter={L} base={d.publicBase} publicVotes={voteCounts?.matches.find(v => v.match_id === m.id)?.[L === 'A' ? 'opening_a' : 'opening_b'] ?? 0} picked={m.my_vote === s.entry_id} pending={selected === s.entry_id} dim={!!selected && selected !== s.entry_id} canVote={votingOpen} canLike={canVote} busy={busy} onChoose={() => setPending({ matchId: m.id, entryId: s.entry_id })} onLike={() => like(s.entry_id)} />
               ))}
             </div>
             {votingOpen && selected && (

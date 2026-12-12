@@ -14,7 +14,7 @@ function Left({ to }: { to: string }) {
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
   return <span>Fin dans {h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(sec).padStart(2, '0')} s`}</span>;
 }
-function Side({ s, letter, base, picked, pending, dim, canVote, canLike, busy, onChoose, onLike }: {
+function Side({ s, letter, base, picked, pending, dim, publicVotes, canVote, canLike, busy, onChoose, onLike }: {
   s: S; letter: 'A' | 'B'; base: string; picked: boolean; pending: boolean; dim: boolean; publicVotes: number;
   canVote: boolean; canLike: boolean; busy: boolean; onChoose: () => void; onLike: () => void;
 }) {

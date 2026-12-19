@@ -20,11 +20,11 @@ function Side({ s, letter, base, picked, pending, dim, publicVotes, canVote, can
 }) {
   return (
     <article className={`side ${letter === 'A' ? 'a' : 'b'}${picked ? ' picked' : ''}${pending ? ' pending' : ''}${dim ? ' dim' : ''}`}>
-      <div className="side-head"><div><span className="side-kicker">OPENING {letter}</span><b>{letter === 'A' ? 'Choix A' : 'Choix B'}</b></div><span className="audio-duration">{mmss(s.duration_sec)}</span><span className="public-vote-count" aria-label={`${publicVotes} votes publics`}>{publicVotes} vote{publicVotes > 1 ? 's' : ''}</span></div>
+      <div className="side-head"><div><span className="side-kicker">OPENING {letter}</span><b>{letter === 'A' ? 'Choix A' : 'Choix B'}</b></div><span className="audio-duration">{mmss(s.duration_sec)}</span><span className="public-vote-count" aria-label={`${publicVotes} votes publics`}><span aria-hidden="true">🗳️</span> {publicVotes} vote{publicVotes > 1 ? 's' : ''}</span></div>
       <audio controls preload="metadata" src={`${base}/${s.audio_key}`} aria-label={`Écouter l'opening ${letter}`} />
       <div className="side-actions">
         {s.mine ? <span className="note">Ton opening</span> : <button type="button" className="choose-button" onClick={onChoose} disabled={!canVote || busy} aria-pressed={pending}>{pending ? 'Sélectionné ✓' : picked ? 'Ton vote actuel' : `Choisir ${letter}`}</button>}
-        {!s.mine && <button type="button" className={`like-button${s.liked ? ' liked' : ''}`} onClick={onLike} disabled={busy || !canLike} aria-pressed={!!s.liked} aria-label={s.liked ? 'Retirer le like' : 'Aimer cet opening'}>♥ <span>{s.likes == null ? (s.liked ? 'Aimé' : 'J’aime') : s.likes}</span></button>}
+        {!s.mine && <button type="button" className={`like-button${s.liked ? ' liked' : ''}`} onClick={onLike} disabled={busy || !canLike} aria-pressed={!!s.liked} aria-label={s.liked ? 'Retirer le like' : 'Aimer cet opening'}>❤️ <span>{s.likes == null ? (s.liked ? 'Aimé' : 'J’aime') : s.likes}</span></button>}
       </div>
     </article>
   );

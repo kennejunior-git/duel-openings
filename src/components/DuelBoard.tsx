@@ -98,7 +98,7 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
           <section className="match" key={m.id}>
             <div className="m-head"><div><span className="eyebrow">{m.phase === 'grand_final' ? 'FINALE' : m.phase === 'small_final' ? 'PETITE FINALE' : `DUEL ${String(m.n).padStart(2, '0')}`}</span><b>{m.phase === 'grand_final' ? 'Finale' : m.phase === 'small_final' ? 'Petite finale · 3e place' : `Combat ${m.n}`}</b></div><span className={m.open ? 'timer-active' : 'timer-closed'}><Left to={m.closes_at} /></span></div>
             {mine && <p className="note">Ton opening participe à ce combat : tu ne peux pas voter contre toi-même.</p>}
-            {d.role === 'jury' && m.can_jury_vote && !m.open && <p className="note">Le délai est dépassé, mais ton vote du jury reste attendu. Tu peux encore voter tant que l’administrateur n’a pas clôturé ce combat.</p>}
+            {d.role === 'jury' && m.can_jury_vote && !m.open && <p className="note">Le délai est dépassé. Tu peux encore voter ou modifier ton choix tant que tous les jurés n’ont pas voté.</p>}
             {!canVote && <p className="note">Mode administrateur : consultation uniquement, aucun vote ni like.</p>}
             <div className="sides">
               {sides.map(([L, s]) => (
@@ -112,7 +112,7 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
                 <button type="button" className="ghost" disabled={busy} onClick={() => setPending(null)}>Annuler</button>
               </div>
             )}
-            {m.my_vote && votingOpen && !selected && <p className="note vote-saved">✓ Ton vote est enregistré. Tu peux encore choisir l'autre opening avant la fin du temps.</p>}
+            {m.my_vote && votingOpen && !selected && <p className="note vote-saved">✓ Ton vote est enregistré. {d.role === 'jury' ? 'Tu peux encore le modifier tant que le vote du jury n’est pas complet.' : 'Tu peux encore choisir l’autre opening avant la fin du temps.'}</p>}
             {m.can_jury_tiebreak && (
               <div className="jury-tiebreak">
                 <div><span className="eyebrow">DÉPARTAGE DU JURY</span><p className="note">Le score est à égalité. Choisis le gagnant pour départager ce combat.</p></div>

@@ -38,7 +38,7 @@ export default function AdminRounds() {
           <p><b>Tour {i.round}</b> en cours · {i.matches} combats · {i.votes} votes</p>
           {i.closes_at && <p className="muted small">Fin du vote : {new Date(i.closes_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
           <p className="muted small">À la fin du compte à rebours, les votes sont bloqués. Chaque juré doit avoir voté dans chaque combat avant la clôture. En cas d’égalité, le jury effectue ensuite un vote de départage.</p>
-          {i.tournament.jury_enabled && <p className="muted small">Votes du jury : {i.jury_votes ?? 0} / {i.jury_required ?? 0} sur l’ensemble des combats.</p>}
+          {i.tournament.jury_enabled && <p className="muted small">🗳️ Votes du jury : {i.jury_votes ?? 0} / {i.jury_required ?? 0} sur l’ensemble des combats.</p>}
           <button type="button" className={confirm ? 'danger' : ''} disabled={busy || (!!i.closes_at && Date.parse(i.closes_at) > now) || (!!i.tournament.jury_enabled && (i.jury_votes ?? 0) < (i.jury_required ?? 0))} onClick={() => (confirm ? go({ action: 'close' }, j => (j.finished ? 'Tournoi terminé !' : `Tour ${j.round} clôturé.`)) : setConfirm(true))}>{busy ? '…' : i.closes_at && Date.parse(i.closes_at) > now ? 'Votes en cours…' : i.tournament.jury_enabled && (i.jury_votes ?? 0) < (i.jury_required ?? 0) ? 'En attente du jury…' : confirm ? 'Touche encore pour clôturer' : 'Clôturer maintenant'}</button>
         </div>
       )}

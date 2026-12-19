@@ -3,7 +3,7 @@ import './openings.css';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUp, ArrowDown, RefreshCw } from 'lucide-react';
 type E = { id: string; position: number; title: string; audio_key: string; duration_sec: number; size_bytes: number };
-type D = { tournament: { id: string; name: string; status: string } | null; entries: E[]; publicBase: string; can_submit_final?: boolean };
+type D = { tournament: { id: string; name: string; status: string } | null; entries: E[]; publicBase: string; can_submit_final?: boolean; can_replace_opening3?: boolean };
 const MAX_BYTES = 3_500_000, MAX_SEC = 150;
 const MIME: Record<string, string> = { mp3: 'audio/mpeg', aac: 'audio/aac', ogg: 'audio/ogg', m4a: 'audio/mp4' };
 const EXT_BY_MIME: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/aac': 'aac', 'audio/x-aac': 'aac', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a' };
@@ -25,7 +25,7 @@ function duration(file: File): Promise<number> {
     a.src = u;
   });
 }
-function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; base: string; locked: boolean; onChange: () => void }) {
+function Slot({ pos, entry, base, locked, replacementOnly = false, onChange }: { pos: number; entry?: E; base: string; locked: boolean; replacementOnly?: boolean; onChange: () => void }) {
   const [title, setTitle] = useState(entry?.title ?? '');
   const [file, setFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false);
@@ -73,7 +73,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
   const showForm = !locked && (!entry || editing);
   return (
     <div className="slot">
-      <div className="slot-head"><span className="badge">{pos}</span><b>{ROUND[pos - 1]}</b>{entry && !locked && pos <= 3 && (
+      <div className="slot-head"><span className="badge">{pos}</span><b>{ROUND[pos - 1]}</b>{entry && !locked && !replacementOnly && pos <= 3 && (
         <span className="moves">
           <button type="button" className="ghost" aria-label="Monter" disabled={busy || pos === 1} onClick={() => act({ action: 'swap', a: pos, b: pos - 1 })}><ArrowUp size={18} /></button>
           <button type="button" className="ghost" aria-label="Descendre" disabled={busy || pos === 3} onClick={() => act({ action: 'swap', a: pos, b: pos + 1 })}><ArrowDown size={18} /></button>
@@ -98,7 +98,7 @@ function Slot({ pos, entry, base, locked, onChange }: { pos: number; entry?: E; 
       {entry && !locked && !editing && (
         <div className="acts">
           <button type="button" className="ghost" onClick={() => { setTitle(entry.title); setEditing(true); }} disabled={busy}>Remplacer</button>
-          {pos <= 3 && <button type="button" className="danger" onClick={() => (confirmDel ? act({ action: 'delete', position: pos }) : setConfirmDel(true))} disabled={busy}>{confirmDel ? 'Confirmer' : 'Supprimer'}</button>}
+          {pos <= 3 && !replacementOnly && <button type="button" className="danger" onClick={() => (confirmDel ? act({ action: 'delete', position: pos }) : setConfirmDel(true))} disabled={busy}>{confirmDel ? 'Confirmer' : 'Supprimer'}</button>}
         </div>
       )}
       {err && <p className="err" role="alert">{err}</p>}
@@ -121,16 +121,17 @@ export default function OpeningsManager() {
   if (!d.tournament) return <p className="muted">Aucun tournoi n'est ouvert aux envois pour l'instant.</p>;
   const locked = d.tournament.status !== 'upload';
   const canSubmitFinal = !!d.can_submit_final;
+  const canReplaceOpening3 = !!d.can_replace_opening3;
   const maxOpenings = canSubmitFinal ? 4 : 3;
   return (
     <div className="openings">
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-        <p className="muted" style={{margin:0}}>{d.tournament.name} · {canSubmitFinal ? "Les demi-finales sont terminées : dépose ton opening n°4 pour la finale ou la petite finale." : locked ? "Les openings sont verrouillés, le tournoi a commencé." : "Envoie jusqu'à 3 openings et choisis l'ordre dans lequel ils passent."}</p>
+        <p className="muted" style={{margin:0}}>{d.tournament.name} · {canSubmitFinal ? "Les demi-finales sont terminées : dépose ton opening n°4 pour la finale ou la petite finale." : canReplaceOpening3 ? "Tu peux encore remplacer ton opening n°3 avant le lancement du troisième tour." : locked ? "Les openings sont verrouillés, le tournoi a commencé." : "Envoie jusqu'à 3 openings et choisis l'ordre dans lequel ils passent."}</p>
         <button type="button" className="ghost" onClick={load} disabled={refreshing} style={{display:'inline-flex',alignItems:'center',gap:6}}><RefreshCw size={16}/>{refreshing?'Actualisation…':'Actualiser mes openings'}</button>
       </div>
       <p className="muted small">Les openings déposés par l’administrateur à ta place apparaissent également ici. Tu peux écouter chaque audio et vérifier son titre.</p>
       <div className="muted small" style={{display:'flex',gap:8,flexWrap:'wrap'}}><span>{d.entries.length}/{maxOpenings} openings enregistrés</span>{d.entries.length===3&&<b> · Tes trois openings sont disponibles ci-dessous.</b>}</div>
-      {[1, 2, 3, ...(canSubmitFinal ? [4] : [])].map(p => <Slot key={`${p}-${d.entries.find(e => e.position === p)?.id ?? 'vide'}`} pos={p} entry={d.entries.find(e => e.position === p)} base={d.publicBase} locked={p === 4 ? !canSubmitFinal : locked} onChange={load} />)}
+      {[1, 2, 3, ...(canSubmitFinal ? [4] : [])].map(p => <Slot key={`${p}-${d.entries.find(e => e.position === p)?.id ?? 'vide'}`} pos={p} entry={d.entries.find(e => e.position === p)} base={d.publicBase} locked={p === 4 ? !canSubmitFinal : p === 3 && canReplaceOpening3 ? false : locked} replacementOnly={p === 3 && canReplaceOpening3} onChange={load} />)}
     </div>
   );
 }

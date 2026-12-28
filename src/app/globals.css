@@ -90,10 +90,10 @@ input,select,textarea{max-width:100%;min-width:0}
 .password-card-heading>span{display:grid;place-items:center;flex:0 0 2.5rem;height:2.5rem;border-radius:12px;background:rgba(255,200,87,.1);color:var(--gold)}
 .password-card-heading h2{margin:0;font:700 1.08rem var(--f-display)}
 .password-card-heading p{margin:.25rem 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
-.password-form{display:grid;gap:.8rem}
+.password-form{display:grid;gap:.8rem;margin:0}
 .password-form label{display:grid;gap:.4rem;font-size:.84rem;font-weight:650;color:var(--paper)}
 .password-form input{width:100%;min-width:0;padding:.85rem .9rem;border:1px solid var(--line);border-radius:12px;background:rgba(15,13,35,.75);color:var(--paper);font:inherit}
-.password-form button{width:100%;padding:.9rem;border:0;border-radius:12px;background:var(--pink);color:#160e24;font-weight:800}
+.password-form button{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:.85rem 1rem;margin-top:.15rem;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:var(--a);color:#160e24;font-size:1rem;font-weight:800;letter-spacing:.01em;box-shadow:0 7px 18px rgba(255,92,122,.16)}
 .password-form button:disabled{opacity:.55}
 .password-note{margin:.85rem 0 0;color:var(--muted);font-size:.78rem;line-height:1.5}
 .password-success{display:flex;align-items:flex-start;gap:.5rem;color:#79e2b1;font-size:.83rem;line-height:1.45}

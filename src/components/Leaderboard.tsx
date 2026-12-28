@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import './leaderboard.css';
 
-type Person = { rank: number; pseudo: string; total: number; tournaments: number; wins: number; me: boolean };
+type Person = { rank: number; pseudo: string; total: number; tournaments: number; wins: number; me: boolean; avatar_url?: string | null };
 export default function Leaderboard() {
   const [rows, setRows] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +37,7 @@ export default function Leaderboard() {
       {!loading && !error && rows.length > 0 && <>
         <div className="podium">
           {rows.slice(0, 3).map((p, index) => <article key={p.pseudo} className={`podium-card place-${index + 1}${p.me ? ' is-me' : ''}`}>
-            <span className="podium-medal">{index === 0 ? '👑' : index === 1 ? '🥈' : '🥉'}</span>
+            <span className="podium-photo">{p.avatar_url ? <img src={p.avatar_url} alt="" /> : p.pseudo.slice(0,1).toUpperCase()}</span><span className="podium-medal">{index === 0 ? '👑' : index === 1 ? '🥈' : '🥉'}</span>
             <span className="podium-rank">{p.rank}{p.rank === 1 ? 'ER' : 'E'}</span>
             <b className="podium-name">{p.pseudo}{p.me && <small>TOI</small>}</b>
             <strong>{p.total.toLocaleString('fr-FR')} <small>pts</small></strong>
@@ -47,7 +47,7 @@ export default function Leaderboard() {
         <div className="leaderboard-list" role="list" aria-label="Classement complet">
           {rows.map(p => <article key={p.pseudo} className={`leaderboard-row${p.me ? ' is-me' : ''}`} role="listitem">
             <span className="leaderboard-position">{String(p.rank).padStart(2, '0')}</span>
-            <div className="leaderboard-player"><b>{p.pseudo}</b>{p.me && <span>Ton profil</span>}<small>{p.tournaments} tournoi{p.tournaments > 1 ? 's' : ''} · {p.wins} combat{p.wins > 1 ? 's' : ''} gagné{p.wins > 1 ? 's' : ''}</small></div>
+            <div className="leaderboard-player"><span className="leaderboard-photo">{p.avatar_url ? <img src={p.avatar_url} alt="" /> : p.pseudo.slice(0,1).toUpperCase()}</span><div className="leaderboard-player-copy"><b>{p.pseudo}</b>{p.me && <span>Ton profil</span>}<small>{p.tournaments} tournoi{p.tournaments > 1 ? 's' : ''} · {p.wins} combat{p.wins > 1 ? 's' : ''} gagné{p.wins > 1 ? 's' : ''}</small></div></div>
             <strong>{p.total.toLocaleString('fr-FR')} <small>pts</small></strong>
           </article>)}
         </div>

@@ -2,7 +2,7 @@
 import './bracket.css';
 import { useCallback, useEffect, useState } from 'react';
 
-type Slot = { entry_id: string; mine: boolean; votes: number | null; pub?: number | null; jury?: number | null; score?: number | null; won: boolean | null; picked: boolean; pseudo: string | null; title: string | null } | null;
+type Slot = { avatar_url?: string | null; entry_id: string; mine: boolean; votes: number | null; pub?: number | null; jury?: number | null; score?: number | null; won: boolean | null; picked: boolean; pseudo: string | null; title: string | null } | null;
 type VoteDetail = { pseudo: string | null; role: string; entry_id: string };
 type M = { n: number; id: string; phase?: 'knockout' | 'grand_final' | 'small_final'; state: 'open' | 'closing' | 'bye' | 'closed'; decided_by: string | null; slot_1: Slot; slot_2: Slot; vote_details?: VoteDetail[] | null; tiebreak_details?: VoteDetail[] | null };
 type R = { round: number; matches: M[] };
@@ -18,7 +18,7 @@ function Row({ s, letter, total, jury }: { s: NonNullable<Slot>; letter: 'A' | '
     <div className={`result-row ${letter === 'A' ? 'result-a' : 'result-b'}${s.won ? ' is-winner' : ''}${s.won === false ? ' is-loser' : ''}`}>
       <div className="result-heading">
         <div className="result-name">
-          <span className="result-letter">{letter}</span>
+          <span className="result-avatar">{s.avatar_url ? <img src={s.avatar_url} alt="" /> : (s.pseudo || letter).slice(0,1).toUpperCase()}</span><span className="result-letter">{letter}</span>
           <div><b>{s.pseudo || `Opening ${letter}`}</b>{s.title && <span className="result-title">{s.title}</span>}{s.mine && <span className="you-tag">Ton opening</span>}</div>
         </div>
         {s.votes !== null && <div className="result-score">{weighted ? `${s.score}%` : `${s.votes} vote${s.votes > 1 ? 's' : ''}`}</div>}

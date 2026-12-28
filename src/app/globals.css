@@ -80,3 +80,21 @@ input,select,textarea{max-width:100%;min-width:0}
 .adm input,.adm select,.adm textarea{width:100%;max-width:100%;letter-spacing:0}
 .adm .stat{overflow-wrap:anywhere}
 @media(max-width:380px){.page{padding-left:.9rem;padding-right:.9rem}.login form{padding:.85rem}.overview-stats span{font-size:.62rem}}
+
+.login-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1.2rem 0 .8rem}
+.login-modes button{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.75rem .45rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:var(--muted);font-size:.85rem;font-weight:700}
+.login-modes button.active{border-color:var(--gold);background:rgba(255,200,87,.1);color:var(--gold)}
+.login-field-label{display:block;color:var(--muted);font-size:.82rem;font-weight:650;margin:.2rem 0 .45rem}
+.password-card{margin:1.2rem 0;padding:1rem;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#29234f,#1d1940);min-width:0}
+.password-card-heading{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1rem}
+.password-card-heading>span{display:grid;place-items:center;flex:0 0 2.5rem;height:2.5rem;border-radius:12px;background:rgba(255,200,87,.1);color:var(--gold)}
+.password-card-heading h2{margin:0;font:700 1.08rem var(--f-display)}
+.password-card-heading p{margin:.25rem 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
+.password-form{display:grid;gap:.8rem}
+.password-form label{display:grid;gap:.4rem;font-size:.84rem;font-weight:650;color:var(--paper)}
+.password-form input{width:100%;min-width:0;padding:.85rem .9rem;border:1px solid var(--line);border-radius:12px;background:rgba(15,13,35,.75);color:var(--paper);font:inherit}
+.password-form button{width:100%;padding:.9rem;border:0;border-radius:12px;background:var(--pink);color:#160e24;font-weight:800}
+.password-form button:disabled{opacity:.55}
+.password-note{margin:.85rem 0 0;color:var(--muted);font-size:.78rem;line-height:1.5}
+.password-success{display:flex;align-items:flex-start;gap:.5rem;color:#79e2b1;font-size:.83rem;line-height:1.45}
+.password-success svg{flex:0 0 auto}

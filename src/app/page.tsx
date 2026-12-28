@@ -1,4 +1,6 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { Swords, Music, Trophy, LayoutDashboard, ChevronRight } from 'lucide-react';
 import { rpc } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import Countdown from '@/components/Countdown';
@@ -10,14 +12,21 @@ export default async function Home() {
   if (!s) redirect('/login');
   const t = await rpc<{ name: string; starts_at: string; status: string; jury_enabled: boolean; prize_first: number; prize_second: number; prize_third: number } | null>('app_home');
   const hasPrizes = !!t && (t.prize_first > 0 || t.prize_second > 0 || t.prize_third > 0);
+  const shortcuts = [
+    { href: '/duel', label: 'Voir les duels', Icon: Swords },
+    ...(s.role === 'participant' ? [{ href: '/openings', label: 'Mes openings', Icon: Music }] : []),
+    { href: '/tableau', label: 'Classement', Icon: Trophy },
+    ...(s.role === 'admin' ? [{ href: '/admin', label: 'Administration', Icon: LayoutDashboard }] : []),
+  ];
   return (
     <section className="page">
-      <p className="hello">Salut {s.pseudo}</p>
+      <div className="home-welcome"><p className="hello">BIENVENUE SUR DUEL OPENINGS</p><h1>Salut {s.pseudo} 👋</h1><p className="muted">Retrouve le tournoi, tes combats et les dernières informations au même endroit.</p></div>
       {t ? (<>
-        <h1>{t.name}</h1>
-        <p className="hello">{STATUS[t.status] ?? t.status}{t.jury_enabled ? ' · Jury activé' : ''}</p>
-        <p className="muted">Début le {new Date(t.starts_at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}</p>
-        <Countdown to={new Date(t.starts_at).toISOString()} status={t.status as 'upload' | 'live'} />
+        <section className="home-tournament"><span className="eyebrow">TOURNOI EN VEDETTE</span><h2>{t.name}</h2>
+          <p className="hello">{STATUS[t.status] ?? t.status}{t.jury_enabled ? ' · Jury activé' : ''}</p>
+          <p className="muted">Début le {new Date(t.starts_at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}</p>
+          <Countdown to={new Date(t.starts_at).toISOString()} status={t.status as 'upload' | 'live'} />
+        </section>
         {hasPrizes && (
           <section className="public-prizes" aria-label="Récompenses du tournoi">
             <div className="public-prizes-head"><span>🏆</span><div><h2>À gagner pour ce tournoi</h2><p>Les récompenses prévues par l’organisation</p></div></div>
@@ -28,10 +37,10 @@ export default async function Home() {
             </div>
           </section>
         )}
-      </>) : (<>
-        <h1>Pas de tournoi pour l'instant</h1>
-        <p className="muted">L'administrateur annoncera le prochain ici.</p>
-      </>)}
+      </>) : (
+        <section className="home-tournament"><span className="eyebrow">PROCHAINE ÉDITION</span><h2>Pas de tournoi pour l'instant</h2><p className="muted">L'administrateur annoncera le prochain ici.</p></section>
+      )}
+      <section className="home-shortcuts"><div className="section-heading"><span className="eyebrow">ACCÈS RAPIDE</span><h2>Que souhaites-tu faire ?</h2></div><div className="home-actions">{shortcuts.map(({ href, label, Icon }) => <Link className="home-action" href={href} key={href}><span className="home-action-icon"><Icon size={20} /></span><span>{label}</span><ChevronRight size={17} className="home-action-arrow" /></Link>)}</div></section>
     </section>
   );
 }

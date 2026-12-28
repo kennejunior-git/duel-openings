@@ -66,3 +66,17 @@ input,select,textarea{max-width:100%;min-width:0}
 .home-shortcuts{margin-top:1.6rem}
 .section-heading h2{font:700 1.25rem var(--f-display);margin:.2rem 0 .65rem}
 .home-action-arrow{margin-left:auto;color:var(--muted);flex-shrink:0}
+
+.round-jump a{color:var(--paper)}
+.login{max-width:30rem;padding-top:clamp(3rem,14vh,7rem)}
+.login h1{font-size:clamp(2.1rem,9vw,3rem);margin-bottom:.7rem}
+.login form{padding:1.1rem;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#29234f,#1d1940);box-shadow:0 18px 45px rgba(0,0,0,.18)}
+.login input{width:100%;letter-spacing:.08em}
+.login button{width:100%;margin-top:.2rem}
+.adm{display:grid;gap:1rem;margin-top:1.2rem}
+.adm h2{line-height:1.2}
+.adm .row{flex-wrap:wrap}
+.adm .row>*{min-width:0}
+.adm input,.adm select,.adm textarea{width:100%;max-width:100%;letter-spacing:0}
+.adm .stat{overflow-wrap:anywhere}
+@media(max-width:380px){.page{padding-left:.9rem;padding-right:.9rem}.login form{padding:.85rem}.overview-stats span{font-size:.62rem}}

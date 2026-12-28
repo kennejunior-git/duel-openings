@@ -55,3 +55,14 @@ input,select,textarea{max-width:100%;min-width:0}
 .profile-role{display:inline-flex;padding:.35rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--gold);font-size:.8rem;font-weight:700}
 @media(max-width:380px){.home-actions{grid-template-columns:1fr}.nav{padding-left:.2rem;padding-right:.2rem}.tab{font-size:.61rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.home-welcome{margin-bottom:1.2rem}
+.home-welcome h1{margin:.35rem 0 .4rem}
+.home-welcome>.muted{margin:.2rem 0;max-width:34rem}
+.home-tournament{padding:1.15rem;border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,rgba(49,40,94,.98),rgba(29,25,64,.98));box-shadow:0 16px 38px rgba(0,0,0,.16)}
+.home-tournament h2{font:700 clamp(1.4rem,5vw,1.8rem)/1.15 var(--f-display);margin:.5rem 0}
+.home-tournament>.hello{margin-top:.45rem}
+.home-tournament>.muted{font-size:.9rem}
+.home-shortcuts{margin-top:1.6rem}
+.section-heading h2{font:700 1.25rem var(--f-display);margin:.2rem 0 .65rem}
+.home-action-arrow{margin-left:auto;color:var(--muted);flex-shrink:0}

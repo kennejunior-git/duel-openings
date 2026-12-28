@@ -8,3 +8,26 @@
 .slot .acts{display:flex;gap:.6rem}.slot .acts button{flex:1}
 .slot .ghost{background:transparent;color:var(--paper);border:1px solid var(--line);padding:.7rem .8rem;font-size:.95rem}
 .slot .danger{background:transparent;color:var(--a);border:1px solid var(--a);padding:.7rem .8rem;font-size:.95rem}
+
+
+/* Responsive layout for narrow phones */
+.openings,.openings *{box-sizing:border-box}
+.openings,.slot,.slot-head,.slot-body,.slot-form{min-width:0;max-width:100%}
+.slot{overflow:hidden}
+.slot-head{flex-wrap:wrap}
+.slot-head>b{min-width:0;overflow-wrap:anywhere}
+.slot-form input[type=text],.slot-form input[type=file]{display:block;width:100%;min-width:0;max-width:100%;margin:0}
+.slot-form input[type=text]{padding:.85rem .9rem;font-size:1rem}
+.slot-form input[type=file]{padding:.75rem .65rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);font-size:clamp(.72rem,3.3vw,.9rem);letter-spacing:0;overflow:hidden}
+.slot-form input[type=file]::file-selector-button{max-width:100%;margin-right:.55rem;padding:.45rem .6rem;border:0;border-radius:7px;font:600 .85rem inherit}
+.slot .acts{min-width:0;flex-wrap:wrap}
+.slot .acts button{min-width:0;max-width:100%;width:100%;overflow-wrap:anywhere}
+.slot audio{display:block;max-width:100%}
+.slot-form .muted{overflow-wrap:anywhere}
+@media(max-width:420px){
+  .slot{padding:.8rem}
+  .slot-head{gap:.5rem}
+  .slot-head b{font-size:1rem}
+  .slot-form input[type=file]{font-size:.72rem}
+  .slot .acts{flex-direction:column}
+}

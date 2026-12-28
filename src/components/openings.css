@@ -31,3 +31,39 @@
   .slot-form input[type=file]{font-size:.72rem}
   .slot .acts{flex-direction:column}
 }
+
+
+/* Participant openings: clearer upload workflow and mobile-friendly cards. */
+.openings{gap:1rem}
+.openings>div:first-child{align-items:flex-start!important}
+.openings>div:first-child>p{flex:1 1 17rem;line-height:1.55}
+.openings>div:first-child>button{min-height:42px;border-radius:11px;white-space:normal}
+.openings>.muted{line-height:1.5}
+.openings>.muted.small{padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.slot{position:relative;gap:.85rem;padding:1rem;border-radius:18px;background:linear-gradient(155deg,rgba(32,27,67,.98),rgba(17,15,39,.98));box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.slot-head{gap:.7rem}
+.slot-head .badge{flex:0 0 2.15rem;width:2.15rem;height:2.15rem;box-shadow:0 3px 10px rgba(255,200,87,.16)}
+.slot-head>b{font-size:1.04rem;letter-spacing:-.01em}
+.slot-body{gap:.45rem;padding:.8rem;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(255,255,255,.025)}
+.slot-body .etitle{font-size:.96rem;line-height:1.4;overflow-wrap:anywhere}
+.slot-body .muted{color:#b9b3d2}
+.slot audio{margin-top:.25rem}
+.slot-form{gap:.7rem;padding-top:.15rem}
+.slot-form input[type=text]{min-height:46px;border-radius:11px}
+.slot-form input[type=file]{min-height:48px}
+.slot-form .muted{line-height:1.5}
+.slot .acts button{min-height:44px;border-radius:11px;font-weight:750}
+.slot .moves .ghost{min-height:40px;border-radius:10px}
+.slot .err{margin:0;padding:.65rem .75rem;border-radius:10px;background:rgba(255,92,122,.08);line-height:1.45;overflow-wrap:anywhere}
+@media(min-width:560px){
+  .slot{padding:1.15rem}
+  .slot .acts{flex-wrap:nowrap}
+  .slot .acts button{width:auto}
+}
+@media(max-width:420px){
+  .openings{gap:.8rem}
+  .slot{padding:.85rem;border-radius:15px}
+  .slot-head .badge{flex-basis:2rem;width:2rem;height:2rem}
+  .slot-head>b{font-size:.98rem}
+  .slot-body{padding:.7rem}
+}

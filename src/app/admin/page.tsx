@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Swords, Music, Users, KeyRound, ChartNoAxesCombined, Settings2, ChevronRight } from 'lucide-react';
+import { Swords, Music, Users, KeyRound, BarChart3, Settings2, ChevronRight } from 'lucide-react';
 import { getSession } from '@/lib/session';
 import LogoutButton from '@/components/LogoutButton';
 export const dynamic = 'force-dynamic';

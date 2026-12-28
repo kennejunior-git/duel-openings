@@ -41,13 +41,13 @@ export default function Leaderboard() {
             <span className="podium-rank">{p.rank}{p.rank === 1 ? 'ER' : 'E'}</span>
             <b className="podium-name">{p.pseudo}{p.me && <small>TOI</small>}</b>
             <strong>{p.total.toLocaleString('fr-FR')} <small>pts</small></strong>
-            <span className="podium-meta">{p.wins} victoire{p.wins > 1 ? 's' : ''}</span>
+            <span className="podium-meta">{p.wins} combat{p.wins > 1 ? 's' : ''} gagné{p.wins > 1 ? 's' : ''}</span>
           </article>)}
         </div>
         <div className="leaderboard-list" role="list" aria-label="Classement complet">
           {rows.map(p => <article key={p.pseudo} className={`leaderboard-row${p.me ? ' is-me' : ''}`} role="listitem">
             <span className="leaderboard-position">{String(p.rank).padStart(2, '0')}</span>
-            <div className="leaderboard-player"><b>{p.pseudo}</b>{p.me && <span>Ton profil</span>}<small>{p.tournaments} tournoi{p.tournaments > 1 ? 's' : ''} · {p.wins} victoire{p.wins > 1 ? 's' : ''}</small></div>
+            <div className="leaderboard-player"><b>{p.pseudo}</b>{p.me && <span>Ton profil</span>}<small>{p.tournaments} tournoi{p.tournaments > 1 ? 's' : ''} · {p.wins} combat{p.wins > 1 ? 's' : ''} gagné{p.wins > 1 ? 's' : ''}</small></div>
             <strong>{p.total.toLocaleString('fr-FR')} <small>pts</small></strong>
           </article>)}
         </div>

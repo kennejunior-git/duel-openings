@@ -79,7 +79,7 @@ export default function BracketBoard() {
   if (!d.tournament) return <div className="empty-bracket"><b>Aucun tournoi disponible</b><p className="muted">Le tableau apparaîtra dès que le premier combat sera lancé.</p><button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser le tableau'}</button></div>;
 
   const done = d.tournament.status === 'done';
-  const rounds = d.rounds ?? [];
+  const rounds = [...(d.rounds ?? [])].sort((a, b) => b.round - a.round);
   const matches = rounds.flatMap(r => r.matches);
   const completed = matches.filter(m => m.state === 'closed' || m.state === 'bye').length;
   const live = matches.filter(m => m.state === 'open' || m.state === 'closing').length;

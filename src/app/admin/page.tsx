@@ -10,7 +10,7 @@ const items = [
   ['/admin/openings','Contrôle des openings','Écouter les envois et repérer les fichiers identiques',Music],
   ['/admin/progression','Progression','Suivre les participants et le jury',Users],
   ['/admin/codes','Codes d’accès','Générer et gérer les codes',KeyRound],
-  ['/admin/statistiques','Statistiques','Consulter les statistiques administrateur',ChartNoAxesCombined],
+  ['/admin/statistiques','Statistiques','Consulter les statistiques administrateur',BarChart3],
 ] as const;
 export default async function AdminHome() {
   const s = await getSession();

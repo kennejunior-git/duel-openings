@@ -30,7 +30,7 @@ export default function ChangePasswordForm(){
    <label>Confirmer le nouveau mot de passe<input type="password" autoComplete="new-password" minLength={8} maxLength={128} value={confirm} onChange={e=>setConfirm(e.target.value)} required placeholder="Répète le mot de passe"/></label>
    {error&&<p className="err" role="alert">{error}</p>}
    {message&&<p className="password-success" role="status"><ShieldCheck size={17}/>{message}</p>}
-   <button type="submit" disabled={busy||!currentSecret||!newPassword||!confirm}>{busy?'Enregistrement…':'Enregistrer mon mot de passe'}</button>
+   <button type="submit" disabled={busy||!currentSecret||!newPassword||!confirm}>{busy?'Enregistrement…':'Enregistrer'}</button>
   </form>
   <p className="password-note">Après l’enregistrement, ton ancien code ne fonctionnera plus pour te connecter. Utilise ton pseudo et ton nouveau mot de passe.</p>
  </section>;

@@ -3,11 +3,11 @@ import './openings.css';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUp, ArrowDown, RefreshCw } from 'lucide-react';
 type E = { id: string; position: number; title: string; audio_key: string; duration_sec: number; size_bytes: number };
-type D = { tournament: { id: string; name: string; status: string } | null; entries: E[]; publicBase: string; can_submit_final?: boolean; can_replace_opening3?: boolean };
+type D = { tournament: { id: string; name: string; status: string } | null; entries: E[]; publicBase: string; can_submit_final?: boolean; can_submit_finals?: boolean; can_replace_opening3?: boolean };
 const MAX_BYTES = 3_500_000, MAX_SEC = 150;
 const MIME: Record<string, string> = { mp3: 'audio/mpeg', aac: 'audio/aac', ogg: 'audio/ogg', m4a: 'audio/mp4' };
 const EXT_BY_MIME: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/aac': 'aac', 'audio/x-aac': 'aac', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a' };
-const ROUND = ['Combat 1', 'Combat 2', 'Combat 3', 'Finale et petite finale'];
+const ROUND = ['Combat 1', 'Combat 2', 'Combat 3', 'Demi-finale', 'Finale / 3e place'];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const mo = (b: number) => (b / 1e6).toFixed(1).replace('.', ',') + ' Mo';
 async function post(body: object) {
@@ -120,18 +120,18 @@ export default function OpeningsManager() {
   if (!d) return <p className="muted">Chargement…</p>;
   if (!d.tournament) return <p className="muted">Aucun tournoi n'est ouvert aux envois pour l'instant.</p>;
   const locked = d.tournament.status !== 'upload';
-  const canSubmitFinal = !!d.can_submit_final;
+  const canSubmitFinals = !!(d.can_submit_finals ?? d.can_submit_final);
   const canReplaceOpening3 = !!d.can_replace_opening3;
-  const maxOpenings = canSubmitFinal ? 4 : 3;
+  const maxOpenings = canSubmitFinals ? 5 : 3;
   return (
     <div className="openings">
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-        <p className="muted" style={{margin:0}}>{d.tournament.name} · {canSubmitFinal ? "Les demi-finales sont terminées : dépose ton opening n°4 pour la finale ou la petite finale." : canReplaceOpening3 ? "Tu peux encore remplacer ton opening n°3 avant le lancement du troisième tour." : locked ? "Les openings sont verrouillés, le tournoi a commencé." : "Envoie jusqu'à 3 openings et choisis l'ordre dans lequel ils passent."}</p>
+        <p className="muted" style={{margin:0}}>{d.tournament.name} · {canSubmitFinals ? "Les quatre demi-finalistes doivent déposer deux nouveaux openings : le n°4 pour les demi-finales et le n°5 pour la finale ou la troisième place." : canReplaceOpening3 ? "Tu peux encore remplacer ton opening n°3 avant le lancement du troisième tour." : locked ? "Les openings sont verrouillés, le tournoi a commencé." : "Envoie jusqu'à 3 openings et choisis l'ordre dans lequel ils passent."}</p>
         <button type="button" className="ghost" onClick={load} disabled={refreshing} style={{display:'inline-flex',alignItems:'center',gap:6}}><RefreshCw size={16}/>{refreshing?'Actualisation…':'Actualiser mes openings'}</button>
       </div>
       <p className="muted small">Les openings déposés par l’administrateur à ta place apparaissent également ici. Tu peux écouter chaque audio et vérifier son titre.</p>
       <div className="muted small" style={{display:'flex',gap:8,flexWrap:'wrap'}}><span>{d.entries.length}/{maxOpenings} openings enregistrés</span>{d.entries.length===3&&<b> · Tes trois openings sont disponibles ci-dessous.</b>}</div>
-      {[1, 2, 3, ...(canSubmitFinal ? [4] : [])].map(p => <Slot key={`${p}-${d.entries.find(e => e.position === p)?.id ?? 'vide'}`} pos={p} entry={d.entries.find(e => e.position === p)} base={d.publicBase} locked={p === 4 ? !canSubmitFinal : p === 3 && canReplaceOpening3 ? false : locked} replacementOnly={p === 3 && canReplaceOpening3} onChange={load} />)}
+      {[1, 2, 3, ...(canSubmitFinals ? [4, 5] : [])].map(p => <Slot key={`${p}-${d.entries.find(e => e.position === p)?.id ?? 'vide'}`} pos={p} entry={d.entries.find(e => e.position === p)} base={d.publicBase} locked={p >= 4 ? !canSubmitFinals : p === 3 && canReplaceOpening3 ? false : locked} replacementOnly={p === 3 && canReplaceOpening3} onChange={load} />)}
     </div>
   );
 }

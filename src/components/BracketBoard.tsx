@@ -83,6 +83,7 @@ export default function BracketBoard() {
   const matches = rounds.flatMap(r => r.matches);
   const completed = matches.filter(m => m.state === 'closed' || m.state === 'bye').length;
   const live = matches.filter(m => m.state === 'open' || m.state === 'closing').length;
+  const roundLabel = (r: R) => r.matches.some(m => m.phase === 'grand_final') ? 'Finales' : r.matches.length === 2 && r.matches.every(m => m.phase === 'knockout') ? 'Demi-finales' : `Tour ${r.round}`;
 
   return (
     <div className="bracket">
@@ -101,6 +102,11 @@ export default function BracketBoard() {
       {err && <p className="err" role="alert">{err}</p>}
       <button type="button" className="ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Actualisation…' : 'Actualiser le tableau'}</button>
 
+      {rounds.length > 1 && <nav className="round-jump" aria-label="Accès rapide aux tours">
+        <span>Aller directement à :</span>
+        <div>{rounds.map(r => <a key={r.round} href={`#round-${r.round}`}>{roundLabel(r)}</a>)}</div>
+      </nav>}
+
       {done && d.champion && (
         <section className="champion-card">
           <span className="champion-crown">🏆</span><span className="eyebrow">CHAMPION DU TOURNOI</span>
@@ -113,7 +119,7 @@ export default function BracketBoard() {
       {rounds.map(r => {
         const roundDone = r.matches.every(m => m.state === 'closed' || m.state === 'bye');
         return (
-          <section className="round-section" key={r.round}>
+          <section className="round-section" id={`round-${r.round}`} key={r.round}>
             <header className="round-heading"><div><span className="eyebrow">{r.matches.some(m => m.phase === 'grand_final') ? 'PHASE FINALE' : r.matches.length === 2 && r.matches.every(m => m.phase === 'knockout') ? 'DEMI-FINALES' : `PHASE ${r.round}`}</span><h2>{r.matches.some(m => m.phase === 'grand_final') ? 'Finale et petite finale' : r.matches.length === 2 && r.matches.every(m => m.phase === 'knockout') ? 'Demi-finales' : `Tour ${r.round}`}</h2></div><span className={`round-count ${roundDone ? 'complete' : ''}`}>{r.matches.length} combat{r.matches.length > 1 ? 's' : ''} · {roundDone ? 'Terminé' : 'En cours'}</span></header>
             <div className="round-matches">{r.matches.map(m => <Match key={m.id} m={m} jury={!!d.tournament?.jury_enabled} semifinal={r.matches.length === 2 && r.matches.every(x => x.phase === 'knockout')} />)}</div>
           </section>

@@ -33,3 +33,25 @@
 @media(prefers-reduced-motion:reduce){.side{transition:none}}
 
 .public-vote-count{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;flex-shrink:0;min-width:4.5rem;padding:.28rem .55rem;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.045);color:var(--paper);font-size:.76rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+
+/* Admin match control: clearer status hierarchy without changing tournament logic. */
+.rounds{margin-top:1.35rem;display:grid;gap:.85rem}
+.rounds>h2{display:flex;align-items:center;gap:.55rem;margin:0 0 .1rem;font-size:1.45rem;letter-spacing:-.025em}
+.rounds>h2:before{content:"";display:block;width:4px;height:1.35rem;border-radius:4px;background:var(--gold)}
+.rounds>.msg{margin:0;padding:.75rem .9rem;border:1px solid rgba(255,200,87,.3);border-radius:13px;background:rgba(255,200,87,.07);font-size:.86rem;line-height:1.45}
+.rounds>.stat{gap:.75rem;padding:1rem;border-radius:18px}
+.rounds>.stat>b,.rounds>.stat>p>b{font-size:.98rem;line-height:1.4}
+.rounds .small{font-size:.78rem;line-height:1.55}
+.rounds .muted.small{color:#b4aed4}
+.rounds .err.small{padding:.55rem .65rem;border-left:3px solid var(--a);border-radius:0 9px 9px 0;background:rgba(255,92,122,.07);line-height:1.45}
+.rounds .seg{gap:.5rem;margin:.25rem 0}
+.rounds .seg button{min-height:44px;border-radius:11px;font-weight:800}
+.rounds>.stat>button{width:100%;min-height:48px;border-radius:13px;font-size:.94rem}
+.rounds>.stat>button.danger{background:rgba(255,92,122,.08);border-color:rgba(255,92,122,.65)}
+.rounds .reset-stat{margin-top:.1rem;border-color:rgba(255,92,122,.22);background:linear-gradient(145deg,rgba(60,29,67,.7),rgba(29,25,64,.98))}
+.rounds .reset-stat>p:first-child b{color:var(--a)}
+.rounds .reset-stat .ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--paper)}
+.rounds .stat p{overflow-wrap:anywhere}
+@media(min-width:620px){.rounds{max-width:42rem}.rounds>.stat{padding:1.2rem}}
+@media(max-width:360px){.rounds>.stat{padding:.85rem}.rounds .seg{gap:.3rem}.rounds .seg button{font-size:.84rem}}

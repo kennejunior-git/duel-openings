@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Swords, Music, Trophy, LayoutDashboard, ChevronRight } from 'lucide-react';
 import { rpc } from '@/lib/db';

@@ -66,8 +66,8 @@ export default function AdminOpeningReview() {
     {groups.length>0&&<div className="fresh" style={{borderColor:'var(--a)'}}><b>Fichiers strictement identiques détectés</b><p className="muted">Ces fichiers ont exactement le même contenu numérique. Vérifie les participants concernés.</p>{groups.map(([hash,items])=><div key={hash} style={{padding:'10px 0',borderTop:'1px solid var(--line)'}}><b>{items.length} participants — même fichier</b><ul>{items.map(e=><li key={e.id}>{e.pseudo} · Opening {e.position} · {e.title}</li>)}</ul></div>)}</div>}
     {hashes&&Object.keys(hashes).length>0&&groups.length===0&&Object.keys(hashes).length===entries.length&&<p className="msg">Aucun fichier strictement identique détecté.</p>}
     {error&&<p className="err" role="alert">{error}</p>}
-    <div className="seg small" role="group" aria-label="Filtrer par numéro d'opening">
-      {[['all','Tous'],['1','Opening 1'],['2','Opening 2'],['3','Opening 3']].map(([v,l])=><button key={v} type="button" className={filter===v?'on':''} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{l}</button>)}
+    <div className="seg small" role="group" aria-label="Filtrer par numéro d'opening, y compris les demi-finales et la finale">
+      {[['all','Tous'],['1','Opening 1'],['2','Opening 2'],['3','Opening 3'],['4','Opening 4'],['5','Opening 5']].map(([v,l])=><button key={v} type="button" className={filter===v?'on':''} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{l}</button>)}
     </div>
     <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher un participant ou un titre…" style={{width:'100%',marginBottom:12,letterSpacing:0}}/>
     <div style={{display:'grid',gap:10}}>

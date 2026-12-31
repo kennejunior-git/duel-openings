@@ -204,3 +204,11 @@ input,select,textarea{max-width:100%;min-width:0}
   .public-prizes{padding:1.25rem}
   .public-prize{padding:.9rem}
 }
+
+
+/* Prize panel: restrained editorial presentation, no decorative emoji. */
+.public-prizes-head .prize-heading-icon{display:grid;place-items:center;flex:0 0 2.55rem;width:2.55rem;height:2.55rem;border:1px solid rgba(255,200,87,.2);border-radius:12px;background:rgba(255,200,87,.055);color:var(--gold);font-size:0}
+.public-prize{background:rgba(17,15,39,.48);border-color:rgba(255,255,255,.075);box-shadow:none}
+.public-prize span{color:#b9b3d2;font-size:.75rem;font-weight:600;letter-spacing:.015em}
+.public-prize strong{font-size:clamp(.9rem,3.5vw,1.08rem);letter-spacing:-.015em}
+@media(max-width:420px){.public-prize{padding:.8rem .85rem}}

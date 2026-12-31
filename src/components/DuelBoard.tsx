@@ -22,14 +22,14 @@ function Side({ s, letter, base, picked, pending, dim, publicVotes, canVote, can
     <article className={`side ${letter === 'A' ? 'a' : 'b'}${picked ? ' picked' : ''}${pending ? ' pending' : ''}${dim ? ' dim' : ''}`}>
       <div className="side-head"><div><span className="side-kicker">OPENING {letter}</span><b>{letter === 'A' ? 'Choix A' : 'Choix B'}</b></div><span className="audio-duration">{mmss(s.duration_sec)}</span><span className="public-vote-count" aria-label={`${publicVotes} votes enregistrés`}><span aria-hidden="true">🗳️</span> {publicVotes} vote{publicVotes > 1 ? 's' : ''}</span></div>
       <audio controls preload="metadata" src={`${base}/${s.audio_key}`} aria-label={`Écouter l'opening ${letter}`} />
-      <div className="side-actions">
+      {!guest && <div className="side-actions">
         {s.mine ? <span className="note">Ton opening</span> : <button type="button" className="choose-button" onClick={onChoose} disabled={!canVote || busy} aria-pressed={pending}>{pending ? 'Sélectionné ✓' : picked ? 'Ton vote actuel' : `Choisir ${letter}`}</button>}
         {!s.mine && <button type="button" className={`like-button${s.liked ? ' liked' : ''}`} onClick={onLike} disabled={busy || !canLike} aria-pressed={!!s.liked} aria-label={s.liked ? 'Retirer le like' : 'Aimer cet opening'}>❤️ <span>{s.likes == null ? (s.liked ? 'Aimé' : 'J’aime') : s.likes}</span></button>}
-      </div>
+      </div>}
     </article>
   );
 }
-export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
+export default function DuelBoard({ canVote = true, guest = false }: { canVote?: boolean; guest?: boolean }) {
   const [d, setD] = useState<D | null>(null);
   const [err, setErr] = useState('');
   const [notice, setNotice] = useState('');
@@ -99,7 +99,7 @@ export default function DuelBoard({ canVote = true }: { canVote?: boolean }) {
             <div className="m-head"><div><span className="eyebrow">{m.phase === 'grand_final' ? 'FINALE' : m.phase === 'small_final' ? 'PETITE FINALE' : `DUEL ${String(m.n).padStart(2, '0')}`}</span><b>{m.phase === 'grand_final' ? 'Finale' : m.phase === 'small_final' ? 'Petite finale · 3e place' : `Combat ${m.n}`}</b></div><span className={m.open ? 'timer-active' : 'timer-closed'}><Left to={m.closes_at} /></span></div>
             {mine && <p className="note">Ton opening participe à ce combat : tu ne peux pas voter contre toi-même.</p>}
             {d.role === 'jury' && m.can_jury_vote && !m.open && <p className="note">Le délai est dépassé. Tu peux modifier ton vote depuis ton compte jury tant que l’administrateur n’a pas clôturé le combat.</p>}
-            {!canVote && <p className="note">Mode administrateur : consultation uniquement, aucun vote ni like.</p>}
+            {!canVote && !guest && <p className="note">Mode administrateur : consultation uniquement, aucun vote ni like.</p>}{guest && <p className="note">Mode visiteur : écoute uniquement, sans vote ni like.</p>}
             <div className="sides">
               {sides.map(([L, s]) => (
                 <Side key={L} s={s} letter={L} base={d.publicBase} publicVotes={voteCounts?.matches.find(v => v.match_id === m.id)?.[L === 'A' ? 'opening_a' : 'opening_b'] ?? 0} picked={m.my_vote === s.entry_id} pending={selected === s.entry_id} dim={!!selected && selected !== s.entry_id} canVote={votingOpen} canLike={canVote} busy={busy} onChoose={() => setPending({ matchId: m.id, entryId: s.entry_id })} onLike={() => like(s.entry_id)} />

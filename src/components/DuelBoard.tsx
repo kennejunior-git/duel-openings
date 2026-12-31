@@ -14,9 +14,9 @@ function Left({ to }: { to: string }) {
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
   return <span>Fin dans {h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(sec).padStart(2, '0')} s`}</span>;
 }
-function Side({ s, letter, base, picked, pending, dim, publicVotes, canVote, canLike, busy, onChoose, onLike }: {
+function Side({ s, letter, base, picked, pending, dim, publicVotes, canVote, canLike, busy, guest, onChoose, onLike }: {
   s: S; letter: 'A' | 'B'; base: string; picked: boolean; pending: boolean; dim: boolean; publicVotes: number;
-  canVote: boolean; canLike: boolean; busy: boolean; onChoose: () => void; onLike: () => void;
+  canVote: boolean; canLike: boolean; busy: boolean; guest: boolean; onChoose: () => void; onLike: () => void;
 }) {
   return (
     <article className={`side ${letter === 'A' ? 'a' : 'b'}${picked ? ' picked' : ''}${pending ? ' pending' : ''}${dim ? ' dim' : ''}`}>
@@ -102,7 +102,7 @@ export default function DuelBoard({ canVote = true, guest = false }: { canVote?:
             {!canVote && !guest && <p className="note">Mode administrateur : consultation uniquement, aucun vote ni like.</p>}{guest && <p className="note">Mode visiteur : écoute uniquement, sans vote ni like.</p>}
             <div className="sides">
               {sides.map(([L, s]) => (
-                <Side key={L} s={s} letter={L} base={d.publicBase} publicVotes={voteCounts?.matches.find(v => v.match_id === m.id)?.[L === 'A' ? 'opening_a' : 'opening_b'] ?? 0} picked={m.my_vote === s.entry_id} pending={selected === s.entry_id} dim={!!selected && selected !== s.entry_id} canVote={votingOpen} canLike={canVote} busy={busy} onChoose={() => setPending({ matchId: m.id, entryId: s.entry_id })} onLike={() => like(s.entry_id)} />
+                <Side key={L} s={s} letter={L} base={d.publicBase} publicVotes={voteCounts?.matches.find(v => v.match_id === m.id)?.[L === 'A' ? 'opening_a' : 'opening_b'] ?? 0} picked={m.my_vote === s.entry_id} pending={selected === s.entry_id} dim={!!selected && selected !== s.entry_id} canVote={votingOpen} canLike={canVote} busy={busy} guest={guest} onChoose={() => setPending({ matchId: m.id, entryId: s.entry_id })} onLike={() => like(s.entry_id)} />
               ))}
             </div>
             {votingOpen && selected && (

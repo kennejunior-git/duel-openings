@@ -2,8 +2,8 @@ import { rpc } from '@/lib/db';
 import { getSession } from '@/lib/session';
 const base = process.env.SUPABASE_URL!;
 export async function GET() {
-  const s = await getSession(); if (!s) return Response.json({}, { status: 401 });
-  const d = await rpc<any>('app_duel', { p_code_id: s.id });
+  const s = await getSession();
+  const d = await rpc<any>(s ? 'app_duel' : 'app_public_duel', s ? { p_code_id: s.id } : {});
   return Response.json({ ...d, publicBase: `${base}/storage/v1/object/public/openings` });
 }
 export async function POST(req: Request) {

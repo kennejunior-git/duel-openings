@@ -9,7 +9,10 @@ const money = (n: number) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 export default async function Home() {
   const s = await getSession();
   const t = await rpc<{ name: string; starts_at: string; status: string; jury_enabled: boolean; prize_first: number; prize_second: number; prize_third: number } | null>('app_home');
-  const hasPrizes = !!t && (t.prize_first > 0 || t.prize_second > 0 || t.prize_third > 0);\n  const avatarUrl = s && ['participant', 'admin', 'jury'].includes(s.role)\n    ? await rpc<string | null>('app_get_avatar_url', { p_id: s.id }).catch(() => null)\n    : null;
+  const hasPrizes = !!t && (t.prize_first > 0 || t.prize_second > 0 || t.prize_third > 0);
+  const avatarUrl = s && ['participant', 'admin', 'jury'].includes(s.role)
+    ? await rpc<string | null>('app_get_avatar_url', { p_id: s.id }).catch(() => null)
+    : null;
   const shortcuts = [
     { href: '/duel', label: 'Voir les duels', Icon: Swords },
     ...(s?.role === 'participant' ? [{ href: '/openings', label: 'Mes openings', Icon: Music }] : []),
@@ -18,7 +21,16 @@ export default async function Home() {
   ];
   return (
     <section className="page">
-      <div className="home-welcome">\n        {s ? (\n          <div className="home-user-corner">\n            <div className="home-user-copy"><span className="eyebrow">ESPACE PERSONNEL</span><h1>{s.pseudo}</h1></div>\n            <div className="home-user-avatar">{avatarUrl ? <img src={avatarUrl} alt={`Photo de ${s.pseudo}`} /> : s.pseudo.slice(0, 1).toUpperCase()}</div>\n          </div>\n        ) : (\n          <><p className="hello">DUEL OPENINGS</p><h1>Suivre le tournoi</h1><p className="muted">Découvre le classement et regarde les duels en direct. La visite est libre et sans inscription.</p></>\n        )}\n      </div>
+      <div className="home-welcome">
+        {s ? (
+          <div className="home-user-corner">
+            <div className="home-user-copy"><span className="eyebrow">ESPACE PERSONNEL</span><h1>{s.pseudo}</h1></div>
+            <div className="home-user-avatar">{avatarUrl ? <img src={avatarUrl} alt={`Photo de ${s.pseudo}`} /> : s.pseudo.slice(0, 1).toUpperCase()}</div>
+          </div>
+        ) : (
+          <><p className="hello">DUEL OPENINGS</p><h1>Suivre le tournoi</h1><p className="muted">Découvre le classement et regarde les duels en direct. La visite est libre et sans inscription.</p></>
+        )}
+      </div>
       {!s && <p className="msg" style={{marginTop:12}}>Mode visiteur · Consultation uniquement</p>}
       {t ? (<>
         <section className="home-tournament"><span className="eyebrow">TOURNOI EN VEDETTE</span><h2>{t.name}</h2>

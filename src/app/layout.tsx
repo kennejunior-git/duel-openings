@@ -11,7 +11,7 @@ export default async function Root({ children }: { children: React.ReactNode }) 
   const s = await getSession();
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
-      <body><OneAudio /><main className={s ? 'with-nav' : ''}>{children}</main>{s && <BottomNav role={s.role} />}</body>
+      <body><OneAudio /><main className="with-nav">{children}</main><BottomNav role={s?.role ?? 'guest'} /></body>
     </html>
   );
 }

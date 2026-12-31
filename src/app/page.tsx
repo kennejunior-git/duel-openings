@@ -9,18 +9,18 @@ const STATUS: Record<string, string> = { upload: 'Inscriptions et envois ouverts
 const money = (n: number) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 export default async function Home() {
   const s = await getSession();
-  if (!s) redirect('/login');
   const t = await rpc<{ name: string; starts_at: string; status: string; jury_enabled: boolean; prize_first: number; prize_second: number; prize_third: number } | null>('app_home');
   const hasPrizes = !!t && (t.prize_first > 0 || t.prize_second > 0 || t.prize_third > 0);
   const shortcuts = [
     { href: '/duel', label: 'Voir les duels', Icon: Swords },
-    ...(s.role === 'participant' ? [{ href: '/openings', label: 'Mes openings', Icon: Music }] : []),
+    ...(s?.role === 'participant' ? [{ href: '/openings', label: 'Mes openings', Icon: Music }] : []),
     { href: '/tableau', label: 'Classement', Icon: Trophy },
-    ...(s.role === 'admin' ? [{ href: '/admin', label: 'Administration', Icon: LayoutDashboard }] : []),
+    ...(s?.role === 'admin' ? [{ href: '/admin', label: 'Administration', Icon: LayoutDashboard }] : []),
   ];
   return (
     <section className="page">
-      <div className="home-welcome"><p className="hello">BIENVENUE SUR DUEL OPENINGS</p><h1>Salut {s.pseudo} 👋</h1><p className="muted">Retrouve le tournoi, tes combats et les dernières informations au même endroit.</p></div>
+      <div className="home-welcome"><p className="hello">BIENVENUE SUR DUEL OPENINGS</p><h1>{s ? `Salut ${s.pseudo} 👋` : 'Bienvenue 👋'}</h1><p className="muted">{s ? 'Retrouve le tournoi, tes combats et les dernières informations au même endroit.' : 'Suis le tournoi, découvre le classement et regarde les duels en direct. La visite est libre et sans inscription.'}</p></div>
+      {!s && <p className="msg" style={{marginTop:12}}>Mode visiteur · Consultation uniquement</p>}
       {t ? (<>
         <section className="home-tournament"><span className="eyebrow">TOURNOI EN VEDETTE</span><h2>{t.name}</h2>
           <p className="hello">{STATUS[t.status] ?? t.status}{t.jury_enabled ? ' · Jury activé' : ''}</p>

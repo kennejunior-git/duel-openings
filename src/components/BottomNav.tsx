@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Swords, Music, Trophy, User, LayoutDashboard } from 'lucide-react';
+import { Home, Swords, Music, Trophy, User, LayoutDashboard, LogIn } from 'lucide-react';
 const ALL = [
   { href: '/', label: 'Accueil', Icon: Home },
   { href: '/duel', label: 'Duel', Icon: Swords },
@@ -9,10 +9,11 @@ const ALL = [
   { href: '/admin', label: 'Admin', Icon: LayoutDashboard, only: ['admin'] },
   { href: '/tableau', label: 'Tableau', Icon: Trophy },
   { href: '/profil', label: 'Profil', Icon: User },
+  { href: '/login', label: 'Connexion', Icon: LogIn, only: ['guest'] },
 ];
 export default function BottomNav({ role }: { role: string }) {
   const path = usePathname();
-  const tabs = ALL.filter(t => !t.only || t.only.includes(role));
+  const tabs = ALL.filter(t => !t.only || t.only.includes(role)).filter(t => role !== 'guest' || t.href !== '/profil');
   return (
     <nav className="nav" style={{ gridTemplateColumns: `repeat(${tabs.length},1fr)` }}>
       {tabs.map(({ href, label, Icon }) => {

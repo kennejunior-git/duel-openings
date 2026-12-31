@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Swords, Music, Trophy, LayoutDashboard, ChevronRight } from 'lucide-react';
+import { Swords, Music, Trophy, LayoutDashboard, ChevronRight, Award } from 'lucide-react';
 import { rpc } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import Countdown from '@/components/Countdown';
@@ -40,11 +40,11 @@ export default async function Home() {
         </section>
         {hasPrizes && (
           <section className="public-prizes" aria-label="Récompenses du tournoi">
-            <div className="public-prizes-head"><span>🏆</span><div><h2>À gagner pour ce tournoi</h2><p>Les récompenses prévues par l’organisation</p></div></div>
+            <div className="public-prizes-head"><span className="prize-heading-icon"><Award size={21} strokeWidth={1.8} /></span><div><h2>Récompenses</h2><p>Dotation officielle du tournoi</p></div></div>
             <div className="public-prize-grid">
-              {t.prize_first > 0 && <div className="public-prize first"><span>🥇 1ère place</span><strong>{money(t.prize_first)}</strong></div>}
-              {t.prize_second > 0 && <div className="public-prize second"><span>🥈 2ème place</span><strong>{money(t.prize_second)}</strong></div>}
-              {t.prize_third > 0 && <div className="public-prize third"><span>🥉 3ème place</span><strong>{money(t.prize_third)}</strong></div>}
+              {t.prize_first > 0 && <div className="public-prize first"><span>1re place</span><strong>{money(t.prize_first)}</strong></div>}
+              {t.prize_second > 0 && <div className="public-prize second"><span>2e place</span><strong>{money(t.prize_second)}</strong></div>}
+              {t.prize_third > 0 && <div className="public-prize third"><span>3e place</span><strong>{money(t.prize_third)}</strong></div>}
             </div>
           </section>
         )}

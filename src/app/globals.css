@@ -155,3 +155,12 @@ input,select,textarea{max-width:100%;min-width:0}
 .admin-primary-action:active{transform:scale(.99)}
 @media(min-width:560px){.admin-dashboard{max-width:42rem}.admin-links{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-link{align-items:flex-start}.admin-link-arrow{margin-top:.25rem}}
 @media(max-width:360px){.admin-welcome{padding-left:0;padding-top:3.1rem}.admin-welcome-icon{top:0}.admin-primary-action{padding:.85rem;gap:.6rem}}
+
+
+/* Home header: compact account identity, without a greeting banner. */
+.home-user-corner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.5rem;padding:.2rem 0 .65rem}
+.home-user-copy{min-width:0;flex:1}
+.home-user-copy .eyebrow{display:block;color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.14em}
+.home-user-copy h1{margin:.18rem 0 0;font-size:clamp(1.7rem,7vw,2.2rem);overflow-wrap:anywhere}
+.home-user-avatar{display:grid;place-items:center;flex:0 0 3.65rem;width:3.65rem;height:3.65rem;border:2px solid rgba(255,200,87,.7);border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#332b62,#1d1940);color:var(--gold);font:800 1.35rem var(--f-display);box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.home-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}

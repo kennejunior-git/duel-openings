@@ -56,12 +56,12 @@ export default function AdminUploadForParticipant({onSaved,participants,tourname
     <label>Participant
       <select value={participant} onChange={e=>{setParticipant(e.target.value);setReplace(false);setSuccess('');setError('');setFile(null);setFileInputKey(k=>k+1);}} style={{width:'100%',padding:12,background:'var(--night)',color:'var(--paper)',border:'1px solid var(--line)',borderRadius:8}}>
         <option value="">Sélectionner un participant</option>
-        {participants.map(p=><option key={p.id} value={p.id}>{p.pseudo} · {p.entries.length}/3 openings</option>)}
+        {participants.map(p=><option key={p.id} value={p.id}>{p.pseudo} · {p.entries.length}/5 openings</option>)}
       </select>
     </label>
     <label>Numéro de l’opening
       <select value={position} onChange={e=>{setPosition(e.target.value);setReplace(false);setSuccess('');setError('');setFile(null);setFileInputKey(k=>k+1);}} style={{width:'100%',padding:12,background:'var(--night)',color:'var(--paper)',border:'1px solid var(--line)',borderRadius:8}}>
-        {[1,2,3].map(n=><option key={n} value={n}>Opening {n}</option>)}
+        {[1,2,3,4,5].map(n=><option key={n} value={n}>Opening {n}{n===4?' · Demi-finales':n===5?' · Finale / 3e place':''}</option>)}
       </select>
     </label>
     {existing&&<p className="muted small" style={{margin:0}}>Déjà enregistré : <b>{existing.title}</b>. Le remplacement est possible avec confirmation.</p>}
